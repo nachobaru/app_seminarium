@@ -33,7 +33,8 @@ const largo = (f) => { const d = new Date(f + "T12:00:00"); return `${DIAS[d.get
 /* ---------- portada ---------- */
 function pintarInicio() {
   const h = new Date().getHours();
-  $("saludo").innerHTML = `${h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"}. Hoy es <b>${esc(largo(iso(new Date())))}</b>.`;
+  const nombre = yo();   // el nombre elegido en Tareas, si lo hay
+  $("saludo").innerHTML = `${h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"}${nombre ? `, ${esc(nombre)}` : ""}. Hoy es <b>${esc(largo(iso(new Date())))}</b>.`;
   const ocultos = new Set(ajustes().ocultos);
   const caja = $("tarjetas"); caja.replaceChildren();
   for (const m of MODULOS) {
