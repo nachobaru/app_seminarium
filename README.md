@@ -23,7 +23,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | `tareas.js` | Cálculo de la rotación (se prueba con `node scripts/probar_tareas.js`) |
 | `app.js` | Portada, «Hoy», ajustes e instalación |
 | `sw.js` | Funcionamiento sin conexión, solo dentro de `/app_seminarium/`. Al cambiar ficheros, sube `VERSION`. |
-| `icono.svg` | Icono; las PNG salen con `node scripts/generar_iconos.js` (Playwright) |
+| `icono-*.png` | Escudo oficial del Seminario; se generan con `node scripts/generar_iconos.js` desde `scripts/escudo-seminario.png` |
 
 De dónde salen los datos de «Hoy»: `../app_semiliturgy/hoy.json` (lo genera la Action de Liturgia) y, si en él
 viene `publicacion_url`, la hoja publicada en la hoja de Google (`?semana=AAAA-MM-DD`).
