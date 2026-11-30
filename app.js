@@ -45,6 +45,7 @@ function pintarInicio() {
     caja.appendChild(t);
   }
   resumenHoy();
+  resumenTarea();
 }
 
 async function resumenHoy() {
@@ -163,6 +164,66 @@ async function pintarHoy() {
   caja.innerHTML = h + htmlOrigen(s);
 }
 
+/* ---------- tareas semanales (datos en tareas-datos.js, cálculo en tareas.js) ---------- */
+const CLAVE_TAREAS = "seminarium.v1.tareas";   // { yo: "Nombre" }: quién es el de este móvil
+const T = Tareas.crear(TAREAS_DATOS);
+const yo = () => { const p = leer(CLAVE_TAREAS, {}).yo; return T.personas.includes(p) ? p : ""; };
+const corto = (f) => { const d = new Date(f + "T12:00:00"); return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+const conQuien = (t) => (t.con.length ? `con ${t.con.map(esc).join(" y ")}` : "tú solo");
+// La semana que se enseña al abrir: el domingo ya es la siguiente (así nadie necesita aviso).
+const lunesActual = () => Tareas.lunesDe(iso(new Date()));
+const lunesPorDefecto = () => (new Date().getDay() === 0 ? Tareas.sumar(lunesActual(), 7) : lunesActual());
+
+function resumenTarea() {
+  const r = $("resumen-tarea"), p = yo();
+  r.hidden = ajustes().ocultos.includes("tareas");
+  if (!p) { r.innerHTML = "<small>Tareas</small><strong>¿Quién eres?</strong><span>Elige tu nombre para ver tu tarea de la semana ›</span>"; return; }
+  let s = T.semana(lunesPorDefecto()), antes = "";
+  if (s.pausa) { antes = `${esc(s.pausa.nombre || "Vacaciones")} · a la vuelta`; s = T.semana(s.vuelta); }
+  else antes = new Date().getDay() === 0 ? "la semana que viene" : `semana ${s.ciclo}`;
+  const t = T.de(s, p);
+  r.innerHTML = `<small>Tu tarea · ${antes}</small><strong>${esc(t.tarea)}</strong>`
+    + `<span>${s.lunes !== lunesPorDefecto() ? `Desde el ${esc(largo(s.lunes))}, ` : ""}${conQuien(t)}`
+    + `${t.cocina ? ` · Cocina (grupo ${s.cocina.grupo})` : ""} ›</span>`;
+}
+
+let tareasLunes = null;
+function pintarTareas() {
+  const sel = $("tareas-yo"), p = yo();
+  if (sel.options.length === 1) {
+    for (const n of [...T.personas].sort((a, b) => a.localeCompare(b, "es"))) sel.add(new Option(n, n));
+    sel.addEventListener("change", () => { escribir(CLAVE_TAREAS, { yo: sel.value }); pintarTareas(); });
+  }
+  sel.value = p;
+  const s = T.semana(tareasLunes || lunesPorDefecto());
+  const fechas = `${corto(s.lunes)} – ${corto(s.domingo)}${s.lunes === lunesActual() ? " · esta semana" : s.lunes === Tareas.sumar(lunesActual(), 7) ? " · la que viene" : ""}`;
+  $("tareas-titulo").innerHTML = `<b>${s.pausa ? esc(s.pausa.nombre || "Vacaciones") : "Semana " + s.ciclo}</b><small>${fechas}</small>`;
+  if (s.pausa) {
+    $("tareas").innerHTML = `<p class="vacio">Vacaciones: esta semana no hay tareas.<br>Se retoma el ${esc(largo(s.vuelta))}.</p>`;
+    return;
+  }
+  const marca = (n) => (n === p ? `<mark>${esc(n)}</mark>` : esc(n));
+  let h = "";
+  if (p) {
+    const t = T.de(s, p);
+    h += `<div class="mi-tarea"><small>Tu tarea</small><strong>${esc(t.tarea)}</strong>`
+      + `<span>${conQuien(t)}${t.cocina ? ` · también te toca cocina (grupo ${s.cocina.grupo})` : ""}</span></div>`;
+  }
+  h += '<div class="panel lista-tareas"><dl>' + s.reparto.map((r) => `<dt>${esc(r.tarea)}</dt><dd>${r.personas.map(marca).join(", ")}</dd>`).join("")
+    + `<dt class="cocina">Cocina · grupo ${s.cocina.grupo}</dt><dd class="cocina">${s.cocina.personas.map(marca).join(", ")}</dd></dl></div>`;
+  if (p) {
+    const filas = [];
+    for (let l = T.siguienteActiva(s.lunes); filas.length < 6; l = T.siguienteActiva(l)) {
+      const x = T.semana(l), t = T.de(x, p);
+      filas.push(`<li><span>${corto(x.lunes)}</span><b>${esc(t.tarea)}</b>${t.cocina ? "<em>cocina</em>" : ""}</li>`);
+    }
+    h += `<div class="panel"><h3>Tus próximas semanas</h3><ul class="proximas">${filas.join("")}</ul></div>`;
+  }
+  $("tareas").innerHTML = h;
+}
+$("tareas-ant").addEventListener("click", () => { tareasLunes = Tareas.sumar(tareasLunes || lunesPorDefecto(), -7); pintarTareas(); });
+$("tareas-sig").addEventListener("click", () => { tareasLunes = Tareas.sumar(tareasLunes || lunesPorDefecto(), 7); pintarTareas(); });
+
 /* ---------- ajustes ---------- */
 function pintarAjustes() {
   const caja = $("ajustes-modulos"); caja.replaceChildren();
@@ -184,9 +245,10 @@ function pintarAjustes() {
 /* ---------- navegación ---------- */
 function ir() {
   const v = location.hash.replace("#", "") || "inicio";
-  for (const n of ["inicio", "hoy", "ajustes"]) $("v-" + n).hidden = n !== v;
+  for (const n of ["inicio", "hoy", "tareas", "ajustes"]) $("v-" + n).hidden = n !== v;
   if (v === "inicio") pintarInicio();
   if (v === "hoy") { diaElegido = null; pintarHoy(); }
+  if (v === "tareas") { tareasLunes = null; pintarTareas(); }
   if (v === "ajustes") pintarAjustes();
   window.scrollTo(0, 0);
 }

@@ -35,6 +35,7 @@
   <section id="v-inicio" class="vista">
     <p class="saludo" id="saludo"></p>
     <a class="resumen-hoy" id="resumen-hoy" href="#hoy"><small>Hoy</small><strong>Liturgia del día</strong><span>Cargando…</span></a>
+    <a class="resumen-hoy resumen-tarea" id="resumen-tarea" href="#tareas" hidden></a>
     <div class="tarjetas" id="tarjetas"></div>
     <button type="button" class="instalar" id="instalar" hidden>Instalar Seminarium en este dispositivo</button>
   </section>
@@ -44,6 +45,19 @@
     <a class="volver" href="#">‹ Inicio</a>
     <div class="dias-semana" id="dias-semana" role="tablist" aria-label="Día de la semana"></div>
     <div id="hoy"></div>
+  </section>
+
+  <!-- Tareas -->
+  <section id="v-tareas" class="vista" hidden>
+    <a class="volver" href="#">‹ Inicio</a>
+    <h2 class="titulo-vista">Tareas</h2>
+    <label class="quien">¿Quién eres? <select id="tareas-yo"><option value="">Elige tu nombre</option></select></label>
+    <div class="nav-semana">
+      <button type="button" id="tareas-ant" aria-label="Semana anterior">‹</button>
+      <div id="tareas-titulo"></div>
+      <button type="button" id="tareas-sig" aria-label="Semana siguiente">›</button>
+    </div>
+    <div id="tareas"></div>
   </section>
 
   <!-- Ajustes -->
@@ -64,6 +78,8 @@
 </main>
 <script src="tema.js"></script>
 <script src="modulos.js"></script>
+<script src="tareas-datos.js"></script>
+<script src="tareas.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

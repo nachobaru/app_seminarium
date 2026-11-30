@@ -5,6 +5,8 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
 
 - **Portada** con una tarjeta por módulo: **Liturgia** (antes *Ordo*, repo `app_semiliturgy`) y **Trayectos**
   (antes *Semi Trips*, repo `app_seminarytrips`). Cada uno puede ocultar las tarjetas que no use en **Ajustes**.
+- **Tareas**: los encargos de la semana y la cocina. Cada uno elige su nombre una vez (se guarda en el
+  móvil) y ve su tarea en la portada; el domingo ya sale la de la semana siguiente.
 - **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
   **publicado** el encargado de liturgia desde Liturgia → «Publicar». Si esa semana aún no está publicada,
   muestra el borrador calculado y lo avisa. Sin conexión, enseña lo último que se vio.
@@ -17,6 +19,8 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | Fichero | Qué es |
 |---|---|
 | `modulos.js` | Lista de módulos (tarjetas). Para añadir uno nuevo, p. ej. Tareas, se añade aquí. |
+| `tareas-datos.js` | **Datos de las tareas**: personas, tareas, grupos de cocina, vacaciones y permutas. Lo que se edita. |
+| `tareas.js` | Cálculo de la rotación (se prueba con `node scripts/probar_tareas.js`) |
 | `app.js` | Portada, «Hoy», ajustes e instalación |
 | `sw.js` | Funcionamiento sin conexión, solo dentro de `/app_seminarium/`. Al cambiar ficheros, sube `VERSION`. |
 | `icono.svg` | Icono; las PNG salen con `node scripts/generar_iconos.js` (Playwright) |
