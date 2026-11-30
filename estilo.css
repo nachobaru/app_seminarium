@@ -85,7 +85,13 @@ a.tarjeta:active { transform: scale(.985); }
   background: transparent; color: var(--granate); font: inherit; font-weight: 600; cursor: pointer; }
 
 /* Vistas secundarias */
-.volver { display: inline-block; text-decoration: none; color: var(--granate); font-weight: 600; margin-bottom: 10px; }
+/* Botón para volver a la portada desde cada módulo */
+.volver { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px;
+  padding: 8px 16px 8px 10px; border-radius: 99px; text-decoration: none; font-weight: 600; font-size: .95rem;
+  color: #fff; background: var(--granate-boton, #7b1e2b); box-shadow: 0 2px 10px rgba(93, 20, 32, .3); }
+.volver svg { width: 18px; height: 18px; fill: none; stroke: #e7c983; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.volver:active { transform: scale(.97); }
+.logo-enlace { display: block; flex: none; border-radius: 11px; }
 .titulo-vista { font: 600 1.8rem var(--serif); color: var(--granate); margin: 0 0 12px; }
 .panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra);
   padding: 14px 16px; margin-bottom: 14px; }
