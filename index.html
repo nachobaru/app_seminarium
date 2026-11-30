@@ -47,6 +47,7 @@
     <p class="saludo" id="saludo"></p>
     <a class="resumen-hoy" id="resumen-hoy" href="#hoy"><small>Hoy</small><strong>Liturgia del día</strong><span>Cargando…</span></a>
     <a class="resumen-hoy resumen-tarea" id="resumen-tarea" href="#tareas" hidden></a>
+    <a class="resumen-hoy resumen-cal" id="resumen-cal" href="#calendario" hidden></a>
     <div class="tarjetas" id="tarjetas"></div>
   </section>
 
@@ -68,6 +69,29 @@
       <button type="button" id="tareas-sig" aria-label="Semana siguiente">›</button>
     </div>
     <div id="tareas"></div>
+  </section>
+
+  <!-- Calendario: el mes (ISET) y los cumpleaños -->
+  <section id="v-calendario" class="vista" hidden>
+    <a class="volver" href="#">‹ Inicio</a>
+    <h2 class="titulo-vista">Calendario</h2>
+    <nav class="pestanas"><a href="#calendario" aria-current="page">Mes</a><a href="#cumpleanos">Cumpleaños</a></nav>
+    <div id="cal-proximos"></div>
+    <div class="nav-semana">
+      <button type="button" id="cal-ant" aria-label="Mes anterior">‹</button>
+      <div id="cal-titulo"></div>
+      <button type="button" id="cal-sig" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="panel rejilla-panel"><div class="rejilla" id="cal-rejilla"></div><div class="leyenda" id="cal-leyenda"></div></div>
+    <div id="cal-detalle"></div>
+    <div id="cal-lista"></div>
+  </section>
+
+  <section id="v-cumpleanos" class="vista" hidden>
+    <a class="volver" href="#">‹ Inicio</a>
+    <h2 class="titulo-vista">Calendario</h2>
+    <nav class="pestanas"><a href="#calendario">Mes</a><a href="#cumpleanos" aria-current="page">Cumpleaños</a></nav>
+    <div id="cumpleanos"></div>
   </section>
 
   <!-- Ajustes -->
@@ -96,6 +120,9 @@
 <script src="modulos.js"></script>
 <script src="tareas-datos.js"></script>
 <script src="tareas.js"></script>
+<script src="calendario-datos.js"></script>
+<script src="cumpleanos-datos.js"></script>
+<script src="calendario.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

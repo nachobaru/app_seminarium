@@ -18,6 +18,7 @@ const ICONOS = {
   libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M19 19v2H6"/><path d="M11.5 6.5v6M9 9h5"/>',
   coche: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 12h14"/>',
   lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
 };
 const icono = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -46,6 +47,7 @@ function pintarInicio() {
   }
   resumenHoy();
   resumenTarea();
+  resumenCalendario();
 }
 
 async function resumenHoy() {
@@ -150,9 +152,10 @@ async function pintarHoy() {
   const id = domingoDe(elegido);
   caja.innerHTML = '<p class="vacio">Cargando la hoja…</p>';
   const s = await semana(id);
+  const agenda = htmlAgenda(elegido);
   tabs.replaceChildren();
   if (!s) {
-    caja.innerHTML = '<p class="vacio">No se ha podido cargar la hoja de esta semana. Comprueba la conexión y vuelve a intentarlo.</p>';
+    caja.innerHTML = agenda + '<p class="vacio">No se ha podido cargar la hoja de esta semana. Comprueba la conexión y vuelve a intentarlo.</p>';
     return;
   }
   for (const d of s.hoja.dias) {
@@ -164,8 +167,8 @@ async function pintarHoy() {
     tabs.appendChild(b);
   }
   const dia = s.hoja.dias.find((d) => d.fecha === elegido);
-  let h = dia ? htmlDia(dia)
-    : `<p class="vacio">Hoy es ${esc(largo(elegido))}: la hoja de la semana empieza el lunes. Elige un día arriba.</p>`;
+  let h = agenda + (dia ? htmlDia(dia)
+    : `<p class="vacio">Hoy es ${esc(largo(elegido))}: la hoja de la semana empieza el lunes. Elige un día arriba.</p>`);
   if (s.hoja.avisos) h += `<div class="panel" style="margin-top:14px"><h3>Avisos de la semana</h3><p class="avisos">${esc(s.hoja.avisos)}</p></div>`;
   caja.innerHTML = h + htmlOrigen(s);
   caja.classList.remove("cambia"); void caja.offsetWidth; caja.classList.add("cambia");   // transición al cambiar de día
@@ -231,6 +234,129 @@ function pintarTareas() {
 $("tareas-ant").addEventListener("click", () => { tareasLunes = Tareas.sumar(tareasLunes || lunesPorDefecto(), -7); pintarTareas(); });
 $("tareas-sig").addEventListener("click", () => { tareasLunes = Tareas.sumar(tareasLunes || lunesPorDefecto(), 7); pintarTareas(); });
 
+/* ---------- calendario del ISET y cumpleaños (datos en calendario-datos.js y cumpleanos-datos.js) ---------- */
+const K = Calendario.crear(CALENDARIO_DATOS, CUMPLEANOS_DATOS);
+const MESES_CORTOS = MESES.map((m) => m.slice(0, 3));
+const diaMes = (f) => { const d = new Date(f + "T12:00:00"); return `${d.getDate()} ${MESES_CORTOS[d.getMonth()]}`; };
+const rango = (e) => (e.hasta && e.hasta !== e.fecha ? `${diaMes(e.fecha)} – ${diaMes(e.hasta)}` : diaMes(e.fecha));
+const yLista = (n) => (n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " y " + n[n.length - 1]);
+const cuando = (faltan) => (faltan === 0 ? "hoy" : faltan === 1 ? "mañana" : `en ${faltan} días`);
+const htmlEvento = (e) => `<b>${esc(e.texto)}</b>${e.verificar ? ' <span class="verificar" title="Dato a verificar">a verificar</span>' : ""}`
+  + (e.nota ? `<small>${esc(e.nota)}</small>` : "");
+
+/* Lo que pasa un día (eventos del ISET y cumpleaños), para la pantalla Hoy. Vacío si no hay nada. */
+function htmlAgenda(f) {
+  if (ajustes().ocultos.includes("calendario")) return "";
+  const d = K.dia(f), filas = [];
+  for (const n of d.cumples) filas.push(`<li class="cumple"><b>Cumpleaños de ${esc(n)}</b></li>`);
+  for (const e of d.eventos) filas.push(`<li class="t-${esc(e.tipo || "evento")}">${htmlEvento(e)}</li>`);
+  return filas.length ? `<a class="agenda" href="#calendario"><small>Calendario</small><ul>${filas.join("")}</ul></a>` : "";
+}
+
+function resumenCalendario() {
+  const r = $("resumen-cal");
+  r.hidden = ajustes().ocultos.includes("calendario");
+  if (r.hidden) return;
+  const hoy = iso(new Date()), d = K.dia(hoy);
+  const prox = K.proximos(hoy, 45, 1)[0], cumple = K.proximosCumples(hoy, d.cumples.length + 1).find((c) => c.faltan > 0);
+  let titulo, linea = [];
+  if (d.cumples.length) titulo = `Hoy cumple años ${yLista(d.cumples)}`;
+  else if (d.eventos.length) titulo = d.eventos[0].texto;
+  else if (prox) { titulo = prox.texto; linea.push(`${diaMes(prox.fecha)} (${cuando(Calendario.entre(hoy, prox.fecha))})`); }
+  else titulo = d.tipo === "lectivo" ? "Día lectivo" : "Sin avisos";
+  if ((d.cumples.length || d.eventos.length) && prox) linea.push(`Próximo: ${prox.texto.replace(/^No lectivo\. /, "")}, ${diaMes(prox.fecha)}`);
+  if (cumple && !d.cumples.length) linea.push(`Cumple ${cumple.nombre} ${cuando(cumple.faltan)}`);
+  const etiqueta = d.cumples.length || d.eventos.length ? "Hoy" : "Próximo";
+  r.innerHTML = `<small>Calendario · ${esc(etiqueta)}</small><strong>${esc(titulo)}</strong>`
+    + `<span>${esc(linea.join(" · ") || "Ver el calendario")} ›</span>`;
+}
+
+let calMes = null, calDia = null;   // mes que se ve ("AAAA-MM") y día elegido
+function pintarCalendario() {
+  const hoy = iso(new Date());
+  calMes = calMes || hoy.slice(0, 7);
+  const [a, m] = calMes.split("-").map(Number);
+  $("cal-titulo").innerHTML = `<b>${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)} ${a}</b>`
+    + `<small>${calMes === hoy.slice(0, 7) ? "este mes" : "Curso " + esc(CALENDARIO_DATOS.curso)}</small>`;
+
+  // Próximamente (solo en el mes actual)
+  const prox = calMes === hoy.slice(0, 7) ? K.proximos(hoy, 30, 3) : [];
+  $("cal-proximos").innerHTML = prox.length ? `<div class="panel"><h3>Próximamente</h3><ul class="eventos">`
+    + prox.map((e) => `<li class="t-${esc(e.tipo || "evento")}"><span>${rango(e)}</span><div>${htmlEvento(e)}<small>${cuando(Calendario.entre(hoy, e.fecha))}</small></div></li>`).join("")
+    + "</ul></div>" : "";
+
+  // Rejilla
+  let h = ["L", "M", "X", "J", "V", "S", "D"].map((x) => `<div class="cab">${x}</div>`).join("");
+  for (const sem of K.mes(a, m)) {
+    for (const d of sem) {
+      if (d.fuera) { h += '<div class="fuera"></div>'; continue; }
+      const cls = ["d", d.tipo ? "t-" + d.tipo : "", d.fecha === hoy ? "hoy" : "", d.fecha === calDia ? "sel" : ""].filter(Boolean).join(" ");
+      const marcas = (d.cumples.length ? '<i class="m-cumple"></i>' : "") + (d.eventos.some((e) => !e.tipo) ? '<i class="m-evento"></i>' : "");
+      const titulo = [Calendario.TIPOS[d.tipo], ...d.eventos.map((e) => e.texto), ...d.cumples.map((n) => "Cumpleaños de " + n)].filter(Boolean).join(". ");
+      h += `<button type="button" class="${cls}" data-f="${d.fecha}" aria-label="${esc(largo(d.fecha) + (titulo ? ". " + titulo : ""))}">`
+        + `${parseInt(d.fecha.slice(8), 10)}<span>${marcas}</span></button>`;
+    }
+  }
+  const rej = $("cal-rejilla");
+  rej.innerHTML = h;
+  rej.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { calDia = calDia === b.dataset.f ? null : b.dataset.f; pintarCalendario(); }));
+  $("cal-leyenda").innerHTML = ["lectivo", "festivo", "examenes", "ejercicios"].map((t) => `<span class="t-${t}"><i></i>${Calendario.TIPOS[t]}</span>`).join("")
+    + '<span><i class="m-cumple"></i>Cumpleaños</span><span><i class="m-evento"></i>Aviso</span>';
+
+  // Día elegido
+  if (calDia && calDia.startsWith(calMes)) {
+    const d = K.dia(calDia), filas = [];
+    for (const n of d.cumples) filas.push(`<li class="cumple"><div><b>Cumpleaños de ${esc(n)}</b></div></li>`);
+    for (const e of d.eventos) filas.push(`<li class="t-${esc(e.tipo || "evento")}"><span>${rango(e)}</span><div>${htmlEvento(e)}</div></li>`);
+    $("cal-detalle").innerHTML = `<div class="panel detalle-dia"><h3>${esc(largo(calDia))}</h3>`
+      + `${d.tipo ? `<p class="suave">${esc(Calendario.TIPOS[d.tipo])}</p>` : ""}`
+      + (filas.length ? `<ul class="eventos">${filas.join("")}</ul>` : '<p class="suave">Sin avisos este día.</p>') + "</div>";
+  } else $("cal-detalle").innerHTML = "";
+
+  // El mes
+  const ev = K.eventosMes(a, m), cu = K.cumples.filter((c) => +c.dia.slice(0, 2) === m);
+  let l = "";
+  if (ev.length) l += '<ul class="eventos">' + ev.map((e) => `<li class="t-${esc(e.tipo || "evento")}"><span>${rango(e)}</span><div>${htmlEvento(e)}</div></li>`).join("") + "</ul>";
+  if (cu.length) l += `<ul class="eventos">${cu.map((c) => `<li class="cumple"><span>${diaMes(`${a}-${c.dia}`)}</span><div><b>Cumpleaños de ${esc(c.nombre)}</b></div></li>`).join("")}</ul>`;
+  $("cal-lista").innerHTML = `<div class="panel"><h3>Este mes</h3>${l || '<p class="suave">No hay nada apuntado este mes.</p>'}</div>`;
+}
+function moverMes(n) {
+  const [a, m] = (calMes || iso(new Date()).slice(0, 7)).split("-").map(Number), d = new Date(a, m - 1 + n, 1);
+  calMes = iso(d).slice(0, 7); calDia = null; pintarCalendario();
+}
+$("cal-ant").addEventListener("click", () => moverMes(-1));
+$("cal-sig").addEventListener("click", () => moverMes(1));
+
+function pintarCumpleanos() {
+  const hoy = iso(new Date()), hoyC = K.cumplesDe(hoy), prox = K.proximosCumples(hoy, hoyC.length + 4).filter((c) => c.faltan > 0);
+  let h = hoyC.length
+    ? `<div class="mi-tarea"><small>Hoy, ${esc(largo(hoy))}</small><strong>¡Felicidades, ${esc(yLista(hoyC))}!</strong><span>Hoy es su cumpleaños.</span></div>`
+    : prox.length ? `<div class="mi-tarea"><small>Próximo cumpleaños</small><strong>${esc(yLista(prox.filter((p) => p.fecha === prox[0].fecha).map((p) => p.nombre)))}</strong>`
+      + `<span>${esc(largo(prox[0].fecha))}, ${cuando(prox[0].faltan)}</span></div>` : "";
+  const siguientes = prox.filter((p) => hoyC.length || p.fecha !== prox[0].fecha);
+  if (siguientes.length) h += `<div class="panel"><h3>${hoyC.length ? "Próximos" : "Después"}</h3><ul class="eventos">`
+    + siguientes.map((p) => `<li class="cumple"><span>${diaMes(p.fecha)}</span><div><b>${esc(p.nombre)}</b><small>${cuando(p.faltan)}</small></div></li>`).join("") + "</ul></div>";
+
+  // Para añadirlos al calendario de cada uno: suscripción (se actualiza sola) o descarga.
+  const ics = new URL("cumpleanos.ics", location.href).href, webcal = ics.replace(/^https?:/, "webcal:");
+  h += `<div class="panel"><h3>Añadir a tu calendario</h3><p class="suave">Con la suscripción te salen todos los cumpleaños cada año en tu calendario,
+    y se actualizan solos si cambia alguno.</p><div class="botones">
+    <a class="instalar" href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}" target="_blank" rel="noopener">Google Calendar</a>
+    <a class="instalar" href="${esc(webcal)}">iPhone, Mac u Outlook</a>
+    <a class="instalar" href="cumpleanos.ics" download="cumpleanos-seminario.ics">Descargar (.ics)</a></div>
+    <p class="suave pequeno">Si no se abre solo, copia esta dirección y añádela en tu calendario como «suscripción por URL»:<br><code>${esc(ics)}</code></p></div>`;
+
+  // Todos, por meses
+  h += '<div class="panel"><h3>Todo el año</h3><dl class="por-mes">';
+  for (let m = 1; m <= 12; m++) {
+    const cu = K.cumples.filter((c) => +c.dia.slice(0, 2) === m);
+    if (!cu.length) continue;
+    h += `<dt>${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)}</dt><dd>`
+      + cu.map((c) => { const es = c.dia === hoy.slice(5); return `<span${es ? ' class="es-hoy"' : ""}><b>${+c.dia.slice(3)}</b> ${esc(c.nombre)}</span>`; }).join("") + "</dd>";
+  }
+  $("cumpleanos").innerHTML = h + "</dl></div>";
+}
+
 /* ---------- ajustes ---------- */
 function pintarAjustes() {
   const caja = $("ajustes-modulos"); caja.replaceChildren();
@@ -252,10 +378,12 @@ function pintarAjustes() {
 /* ---------- navegación ---------- */
 function ir() {
   const v = location.hash.replace("#", "") || "inicio";
-  for (const n of ["inicio", "hoy", "tareas", "ajustes"]) $("v-" + n).hidden = n !== v;
+  for (const n of ["inicio", "hoy", "tareas", "calendario", "cumpleanos", "ajustes"]) $("v-" + n).hidden = n !== v;
   if (v === "inicio") pintarInicio();
   if (v === "hoy") { diaElegido = null; pintarHoy(); }
   if (v === "tareas") { tareasLunes = null; pintarTareas(); }
+  if (v === "calendario") { calMes = null; calDia = null; pintarCalendario(); }
+  if (v === "cumpleanos") pintarCumpleanos();
   if (v === "ajustes") pintarAjustes();
   window.scrollTo(0, 0);
 }
