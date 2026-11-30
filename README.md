@@ -1,0 +1,32 @@
+# Seminarium
+
+App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropolitano de Oviedo:
+<https://nachobaru.github.io/app_seminarium/>
+
+- **Portada** con una tarjeta por módulo: **Liturgia** (antes *Ordo*, repo `app_semiliturgy`) y **Trayectos**
+  (antes *Semi Trips*, repo `app_seminarytrips`). Cada uno puede ocultar las tarjetas que no use en **Ajustes**.
+- **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
+  **publicado** el encargado de liturgia desde Liturgia → «Publicar». Si esa semana aún no está publicada,
+  muestra el borrador calculado y lo avisa. Sin conexión, enseña lo último que se vio.
+
+## Cómo está hecho
+
+HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la rama `main` tal cual
+(*Settings → Pages → Deploy from a branch → main / root*).
+
+| Fichero | Qué es |
+|---|---|
+| `modulos.js` | Lista de módulos (tarjetas). Para añadir uno nuevo, p. ej. Tareas, se añade aquí. |
+| `app.js` | Portada, «Hoy», ajustes e instalación |
+| `sw.js` | Funcionamiento sin conexión, solo dentro de `/app_seminarium/`. Al cambiar ficheros, sube `VERSION`. |
+| `icono.svg` | Icono; las PNG salen con `node scripts/generar_iconos.js` (Playwright) |
+
+De dónde salen los datos de «Hoy»: `../app_semiliturgy/hoy.json` (lo genera la Action de Liturgia) y, si en él
+viene `publicacion_url`, la hoja publicada en la hoja de Google (`?semana=AAAA-MM-DD`).
+
+## Reglas
+
+- Todas las apps viven en el mismo sitio (`nachobaru.github.io`) y por eso comparten el almacenamiento del
+  navegador. **No cambiar las direcciones de las apps ni sus claves de `localStorage`**
+  (`kilometraje.*` de Trayectos, `semiliturgy:*` de Liturgia): se perderían los datos guardados.
+- Seminarium solo usa claves `seminarium.v1.*`.

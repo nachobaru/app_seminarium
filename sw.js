@@ -1,0 +1,24 @@
+// Guarda Seminarium en el móvil para que abra sin conexión. Solo afecta a /app_seminarium/:
+// Liturgia y Trayectos tienen su propio funcionamiento. Al cambiar un fichero, sube VERSION.
+const VERSION = "sm-1";
+const FICHEROS = ["./", "index.html", "estilo.css", "app.js", "modulos.js", "manifest.webmanifest", "icono.svg",
+  "icono-32.png", "icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHEROS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys()
+    .then((k) => Promise.all(k.filter((x) => x.startsWith("sm-") && x !== VERSION).map((x) => caches.delete(x))))
+    .then(() => self.clients.claim()));
+});
+
+// Primero la red (para recibir mejoras); sin conexión, la copia guardada. Solo lo de esta app.
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin || !url.pathname.startsWith(new URL("./", location).pathname)) return;
+  e.respondWith(fetch(e.request)
+    .then((r) => { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copia)); return r; })
+    .catch(() => caches.match(e.request, { ignoreSearch: true })));
+});
