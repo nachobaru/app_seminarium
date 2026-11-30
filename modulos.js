@@ -1,5 +1,5 @@
 "use strict";
-/* Módulos de Seminarium (la pantalla «Hoy» es fija y va siempre arriba). Para añadir uno nuevo (p. ej. las tareas semanales), añade una entrada aquí.
+/* Módulos de Seminarium (la pantalla «Hoy» es fija y va siempre arriba). Para añadir uno nuevo, añade una entrada aquí.
    - url: dirección de la app (relativa: todas viven en https://nachobaru.github.io/).
    - ocultable: cada uno puede quitar la tarjeta de su portada en Ajustes.
    - proximamente: sale atenuada, sin enlace.
@@ -10,7 +10,7 @@ const MODULOS = [
   { id: "trayectos", nombre: "Trayectos", desc: "Viajes pastorales y pago de la gasolina.", icono: "coche",
     url: "../app_seminarytrips/", ocultable: true },
   { id: "tareas", nombre: "Tareas", desc: "Encargos semanales de la comunidad.", icono: "lista",
-    proximamente: true, ocultable: true },
+    url: "#tareas", ocultable: true },
 ];
 
 /* Dónde está la hoja de la semana que publica Liturgia (hoy.json lo genera su GitHub Action). */
