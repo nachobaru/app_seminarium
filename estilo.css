@@ -164,3 +164,54 @@ mark { background: var(--oro-claro); color: var(--oro-tinta); font-weight: 700; 
 @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .vista:not([hidden]), .cambia { animation: none; } }
 .logo { box-shadow: 0 0 0 1.5px rgb(231 201 131 / .6); border-radius: 11px; }
+
+/* Calendario (colores como el calendario del ISET, suavizados) */
+:root { --c-lectivo: #3d8fc6; --c-festivo: #c0392b; --c-examenes: #5f9e45; --c-ejercicios: #d9a90a; --c-cumple: var(--oro); }
+.resumen-cal { --lit: var(--c-lectivo); background: var(--tarjeta); }
+.pestanas { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 99px; }
+.pestanas a { flex: 1; text-align: center; text-decoration: none; padding: 7px 0; border-radius: 99px; font-weight: 600; color: var(--suave); }
+.pestanas a[aria-current=page] { background: var(--granate); color: #fff; }
+.rejilla-panel { padding: 10px; }
+.rejilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.rejilla .cab { text-align: center; font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--suave); padding-bottom: 2px; }
+.rejilla .d { position: relative; aspect-ratio: 1 / .9; border-radius: 9px; border: 1px solid var(--borde); cursor: pointer;
+  background: color-mix(in srgb, var(--c, transparent) 24%, var(--tarjeta)); color: var(--tinta); font: 600 1.05rem var(--serif); padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.rejilla .d span { display: flex; gap: 3px; height: 7px; margin-top: 3px; }
+.rejilla .d.hoy { box-shadow: inset 0 0 0 2px var(--granate); }
+.rejilla .d.sel { outline: 2px solid var(--oro); outline-offset: 1px; }
+.t-lectivo { --c: var(--c-lectivo); } .t-festivo { --c: var(--c-festivo); } .t-examenes { --c: var(--c-examenes); }
+.t-ejercicios { --c: var(--c-ejercicios); } .t-sinclase { --c: transparent; } .t-evento { --c: var(--granate); } .cumple { --c: var(--c-cumple); }
+.rejilla .d.t-sinclase { border-style: dashed; }
+.rejilla .d.t-festivo { color: color-mix(in srgb, var(--c-festivo) 70%, var(--tinta)); }
+i.m-cumple, i.m-evento { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c-cumple); }
+i.m-evento { background: var(--granate); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: .76rem; color: var(--suave); }
+.leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+.leyenda span > i:not([class]) { width: 12px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--c) 40%, var(--tarjeta)); border: 1px solid var(--c); }
+.eventos { list-style: none; margin: 6px 0 0; padding: 0; }
+.eventos + .eventos { border-top: 2px solid var(--borde); margin-top: 4px; }
+.eventos li { display: flex; gap: 12px; align-items: baseline; padding: 7px 0 7px 10px; border-top: 1px solid var(--borde); border-left: 4px solid var(--c, var(--borde)); }
+.eventos li:first-child { border-top: 0; }
+.eventos li > span { width: 92px; flex: none; color: var(--suave); font-size: .82rem; }
+.eventos b { font-weight: 600; }
+.eventos small { display: block; color: var(--suave); font-size: .8rem; }
+.verificar { font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--oro-claro); color: var(--oro-tinta);
+  border-radius: 99px; padding: 1px 7px; vertical-align: 1px; }
+.agenda { display: block; text-decoration: none; background: var(--tarjeta); border: 1px solid var(--borde); border-left: 6px solid var(--oro);
+  border-radius: 14px; box-shadow: var(--sombra); padding: 10px 14px; margin-bottom: 12px; }
+.agenda small { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.agenda ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.agenda li { padding: 2px 0 2px 10px; border-left: 3px solid var(--c, var(--borde)); margin: 3px 0; }
+.agenda li small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.botones .instalar { margin: 4px 0; text-decoration: none; }
+.pequeno { font-size: .8rem; margin-top: 10px; }
+.pequeno code { word-break: break-all; font-size: .78rem; }
+.por-mes { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; }
+.por-mes dt, .por-mes dd { margin: 0; padding: 7px 0; border-top: 1px solid var(--borde); }
+.por-mes dt:first-of-type, .por-mes dt:first-of-type + dd { border-top: 0; }
+.por-mes dt { font: 600 1.05rem var(--serif); color: var(--granate); }
+.por-mes dd span { display: inline-block; margin: 0 14px 2px 0; }
+.por-mes dd b { color: var(--oro-tinta); font-variant-numeric: tabular-nums; }
+.por-mes .es-hoy { background: var(--oro-claro); border-radius: 6px; padding: 0 6px; }

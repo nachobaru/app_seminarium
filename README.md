@@ -7,6 +7,9 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
   (antes *Semi Trips*, repo `app_seminarytrips`). Cada uno puede ocultar las tarjetas que no use en **Ajustes**.
 - **Tareas**: los encargos de la semana y la cocina. Cada uno elige su nombre una vez (se guarda en el
   móvil) y ve su tarea en la portada; el domingo ya sale la de la semana siguiente.
+- **Calendario**: el calendario del ISET por meses (lectivo, festivos y vacaciones, exámenes, ejercicios) con sus
+  avisos, y una sección de **Cumpleaños** de la comunidad que cada uno puede añadir a su calendario
+  (Google Calendar, iPhone, Outlook) con la suscripción `cumpleanos.ics`. Lo de cada día sale también en la portada y en «Hoy».
 - **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
   **publicado** el encargado de liturgia desde Liturgia → «Publicar». Si esa semana aún no está publicada,
   muestra el borrador calculado y lo avisa. Sin conexión, enseña lo último que se vio.
@@ -21,6 +24,10 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | `modulos.js` | Lista de módulos (tarjetas). Para añadir uno nuevo, p. ej. Tareas, se añade aquí. |
 | `tareas-datos.js` | **Datos de las tareas**: personas, tareas, grupos de cocina, vacaciones y permutas. Lo que se edita. |
 | `tareas.js` | Cálculo de la rotación (se prueba con `node scripts/probar_tareas.js`) |
+| `calendario-datos.js` | **Datos del calendario del ISET**: cuatrimestres y eventos (con su color). Lo que se edita. |
+| `cumpleanos-datos.js` | **Cumpleaños**: solo nombre de pila (la web es pública). Tras editarlo: `node scripts/generar_ics.js` |
+| `calendario.js` | Cálculo del calendario y del `.ics` (se prueba con `node scripts/probar_calendario.js`) |
+| `cumpleanos.ics` | Calendario de cumpleaños para suscribirse; lo genera `scripts/generar_ics.js` |
 | `app.js` | Portada, «Hoy», ajustes e instalación |
 | `sw.js` | Funcionamiento sin conexión, solo dentro de `/app_seminarium/`. Al cambiar ficheros, sube `VERSION`. |
 | `icono-*.png` | Escudo oficial del Seminario; se generan con `node scripts/generar_iconos.js` desde `scripts/escudo-seminario.png` |
