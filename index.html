@@ -7,17 +7,28 @@
 <script>
   // Tema común a las apps (claro/oscuro), antes de pintar para que no parpadee
   try { const t = localStorage.getItem("seminarium.tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+  // La pantalla de arranque solo sale al abrir la app, no en cada recarga ni al volver desde otra app
+  try {
+    if (sessionStorage.getItem("sm.arranque") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.arranque = "no";
+    sessionStorage.setItem("sm.arranque", "1");
+  } catch (e) {}
 </script>
 <meta name="description" content="Las apps de la comunidad del Seminario Metropolitano de Oviedo.">
 <title>Seminarium</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fuentes/eb-garamond-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<div class="arranque" id="arranque" aria-hidden="true">
+  <img class="arranque-logo" src="icono-512.png" alt="" width="132" height="132">
+  <p class="arranque-nombre">Seminarium</p>
+  <p class="arranque-lema">Seminario Metropolitano de Oviedo</p>
+</div>
 <header class="top"><div class="top-in">
-  <img class="logo" src="icono.svg" alt="" width="44" height="44">
+  <img class="logo" src="icono-192.png" alt="" width="44" height="44">
   <div class="marca"><h1><a href="#">Seminarium</a></h1><p>Seminario Metropolitano de Oviedo</p></div>
   <div class="acciones-top">
   <button type="button" class="btn-top" id="btn-tema" aria-label="Cambiar entre modo claro y oscuro">
@@ -37,7 +48,6 @@
     <a class="resumen-hoy" id="resumen-hoy" href="#hoy"><small>Hoy</small><strong>Liturgia del día</strong><span>Cargando…</span></a>
     <a class="resumen-hoy resumen-tarea" id="resumen-tarea" href="#tareas" hidden></a>
     <div class="tarjetas" id="tarjetas"></div>
-    <button type="button" class="instalar" id="instalar" hidden>Instalar Seminarium en este dispositivo</button>
   </section>
 
   <!-- Hoy -->
@@ -70,12 +80,18 @@
       <div id="ajustes-modulos"></div>
     </div>
     <div class="panel">
+      <h3>Instalar en este dispositivo</h3>
+      <p class="suave" id="instalar-texto">Instálala para abrirla como una app más, desde su icono y sin conexión.</p>
+      <button type="button" class="instalar" id="instalar" hidden>Instalar Seminarium</button>
+    </div>
+    <div class="panel">
       <h3>Acerca de</h3>
       <p class="suave">Seminarium reúne las apps de la comunidad. Cada app guarda sus datos en este dispositivo,
         como siempre: Liturgia antes se llamaba <i>Ordo</i> y Trayectos, <i>Semi Trips</i>.</p>
     </div>
   </section>
 </main>
+<script src="arranque.js"></script>
 <script src="tema.js"></script>
 <script src="modulos.js"></script>
 <script src="tareas-datos.js"></script>

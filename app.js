@@ -52,6 +52,12 @@ async function resumenHoy() {
   const r = $("resumen-hoy");
   const hoy = iso(new Date());
   const sem = await semana(domingoDe(hoy));
+  if (sem && sem.hoja.tiempo && !$("saludo").querySelector(".tiempo")) {
+    const s = document.createElement("span"); s.className = "tiempo";
+    const tp = sem.hoja.tiempo;
+    s.textContent = (tp === "Ordinario" ? "Tiempo ordinario" : `Tiempo de ${tp}`) + (sem.hoja.salterio ? ` · Salterio ${sem.hoja.salterio}` : "");
+    $("saludo").appendChild(s);
+  }
   const dia = sem && sem.hoja.dias.find((d) => d.fecha === hoy);
   r.hidden = false;
   if (!dia) {
@@ -162,6 +168,7 @@ async function pintarHoy() {
     : `<p class="vacio">Hoy es ${esc(largo(elegido))}: la hoja de la semana empieza el lunes. Elige un día arriba.</p>`;
   if (s.hoja.avisos) h += `<div class="panel" style="margin-top:14px"><h3>Avisos de la semana</h3><p class="avisos">${esc(s.hoja.avisos)}</p></div>`;
   caja.innerHTML = h + htmlOrigen(s);
+  caja.classList.remove("cambia"); void caja.offsetWidth; caja.classList.add("cambia");   // transición al cambiar de día
 }
 
 /* ---------- tareas semanales (datos en tareas-datos.js, cálculo en tareas.js) ---------- */
@@ -260,4 +267,6 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 let aviso = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; $("instalar").hidden = false; });
 $("instalar").addEventListener("click", async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $("instalar").hidden = true; });
-addEventListener("appinstalled", () => { $("instalar").hidden = true; });
+addEventListener("appinstalled", () => { $("instalar").hidden = true; $("instalar-texto").textContent = "Ya está instalada en este dispositivo."; });
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
+else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) $("instalar-texto").textContent = "En iPhone o iPad: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».";
