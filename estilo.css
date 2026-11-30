@@ -163,3 +163,4 @@ mark { background: var(--oro-claro); color: var(--oro-tinta); font-weight: 700; 
 .cambia { animation: entra .2s ease-out; }
 @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .vista:not([hidden]), .cambia { animation: none; } }
+.logo { box-shadow: 0 0 0 1.5px rgb(231 201 131 / .6); border-radius: 11px; }
