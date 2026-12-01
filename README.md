@@ -41,3 +41,13 @@ viene `publicacion_url`, la hoja publicada en la hoja de Google (`?semana=AAAA-M
   navegador. **No cambiar las direcciones de las apps ni sus claves de `localStorage`**
   (`kilometraje.*` de Trayectos, `semiliturgy:*` de Liturgia): se perderían los datos guardados.
 - Seminarium solo usa claves `seminarium.v1.*`.
+
+## Liturgia y Trayectos dentro de la app instalada
+
+El `scope` del manifest es `/` (todo `nachobaru.github.io`), no `./`. Así, al abrir Liturgia
+(`/app_semiliturgy/`) o Trayectos (`/app_seminarytrips/`) desde Seminarium instalada, se quedan
+dentro de la misma ventana, sin la barra de dirección que el móvil pone al salir del ámbito de la app.
+El `id` fijo (`./`) mantiene la identidad de la app ya instalada. El service worker sigue limitado a
+`/app_seminarium/`; Liturgia y Trayectos no cambian de dirección ni de datos.
+En iPhone, el cambio de ámbito solo se aplica al volver a añadir la app a la pantalla de inicio;
+en Android, Chrome actualiza la app instalada sola (puede tardar uno o dos días tras abrirla).
