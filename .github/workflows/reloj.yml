@@ -6,6 +6,7 @@ on:
     paths:
       - "reloj/**"
       - "tareas.js"
+      - "lavadoras-datos.js"
       - ".github/workflows/reloj.yml"
   workflow_dispatch:
 
@@ -43,7 +44,9 @@ jobs:
         with:
           name: seminarium-reloj
           path: seminarium-reloj.apk
+      # Solo desde main: en otras ramas (pull requests) se compila y se prueba, pero no se publica.
       - name: Publicar en Releases
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: reloj-v${{ github.run_number }}
@@ -52,5 +55,5 @@ jobs:
           make_latest: true
           files: seminarium-reloj.apk
           body: |
-            App de Seminarium para relojes Wear OS (Galaxy Watch 4 en adelante): tu tarea de la semana y las oraciones del día, con un tile.
+            App de Seminarium para relojes Wear OS (Galaxy Watch 4 en adelante): tu tarea de la semana, las oraciones del día y las lavadoras (con aviso cuando acaba tu colada), con un tile.
             Cómo instalarla: ver reloj/README.md.

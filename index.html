@@ -48,6 +48,7 @@
     <a class="resumen-hoy" id="resumen-hoy" href="#hoy"><small>Hoy</small><strong>Liturgia del día</strong><span>Cargando…</span></a>
     <a class="resumen-hoy resumen-tarea" id="resumen-tarea" href="#tareas" hidden></a>
     <a class="resumen-hoy resumen-cal" id="resumen-cal" href="#calendario" hidden></a>
+    <a class="resumen-hoy resumen-lav" id="resumen-lav" href="#lavadoras" hidden></a>
     <div class="tarjetas" id="tarjetas"></div>
   </section>
 
@@ -94,6 +95,13 @@
     <div id="cumpleanos"></div>
   </section>
 
+  <!-- Lavadoras: quién ha puesto cada una y cuándo acaba (estado compartido en una hoja de Google) -->
+  <section id="v-lavadoras" class="vista" hidden>
+    <a class="volver" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Inicio</a>
+    <h2 class="titulo-vista">Lavadoras</h2>
+    <div id="lavadoras"></div>
+  </section>
+
   <!-- Ajustes -->
   <section id="v-ajustes" class="vista" hidden>
     <a class="volver" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Inicio</a>
@@ -123,6 +131,8 @@
 <script src="calendario-datos.js"></script>
 <script src="cumpleanos-datos.js"></script>
 <script src="calendario.js"></script>
+<script src="lavadoras-datos.js"></script>
+<script src="lavadoras.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

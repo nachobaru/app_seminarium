@@ -6,10 +6,13 @@ App pequeña para relojes Wear OS (Galaxy Watch 4 o posterior) con:
   con quién la haces, si te toca cocina y lo que viene después.
 - **Oraciones del día**: celebración, color litúrgico, Laudes, Eucaristía, cantos y Vísperas, con la hoja que ha
   publicado el encargado de liturgia (o el borrador si aún no está). Se puede pasar a otros días.
-- **Tile** (pantalla rápida al deslizar desde la esfera): celebración y color de hoy, y tu tarea.
+- **Lavadoras**: si están libres, quién las ha puesto y cuándo acaban. Desde el reloj también se puede poner una colada
+  o marcar «Ya la he sacado». Cuando acaba **tu** colada, el reloj te avisa con una notificación (puede llegar un
+  par de minutos tarde: Wear OS agrupa las alarmas para ahorrar batería). La primera vez pide permiso para notificar.
+- **Tile** (pantalla rápida al deslizar desde la esfera): celebración y color de hoy, tu tarea y las lavadoras.
 
-Lee los mismos datos que la web, así que **no hay que mantener nada aparte**: `tareas-datos.js` de Seminarium y
-`hoy.json` + la hoja publicada de Liturgia. Sin conexión enseña lo último que descargó.
+Lee los mismos datos que la web, así que **no hay que mantener nada aparte**: `tareas-datos.js` y `lavadoras-datos.js`
+de Seminarium (con la hoja de Google de las lavadoras) y `hoy.json` + la hoja publicada de Liturgia. Sin conexión enseña lo último que descargó.
 
 ## Instalarla (una vez, desde el PC con Windows)
 
@@ -41,12 +44,14 @@ Cuando acabes, puedes desactivar la depuración ADB.
 ## Cómo está hecho
 
 Kotlin con Compose para Wear OS y Tiles (ProtoLayout). La Action `.github/workflows/reloj.yml` pasa las pruebas
-y publica el APK en *Releases* cada vez que cambia algo en `reloj/` o `tareas.js`.
+y publica el APK en *Releases* cada vez que cambia algo en `reloj/` o `tareas.js` en `main` (en las demás ramas solo compila y prueba).
 
 | Fichero | Qué es |
 |---|---|
 | `app/src/main/java/.../datos/Tareas.kt` | El mismo cálculo que `tareas.js`. La prueba `TareasTest` lo compara semana a semana con la web (necesita Node). |
 | `app/src/main/java/.../datos/LectorJs.kt` | Lee `tareas-datos.js` (literal JS) y los JSON. |
+| `app/src/main/java/.../datos/Lavadoras.kt` | El mismo cálculo que `lavadoras.js` (prueba `LavadorasTest`, con los casos de `scripts/probar_lavadoras.js`). |
+| `app/src/main/java/.../aviso/AvisoColada.kt` | Notificación «Tu colada ha terminado». |
 | `app/src/main/java/.../datos/Liturgia.kt` | La hoja de la semana como la enseña «Hoy». |
 | `app/src/main/java/.../datos/Repositorio.kt` | Descargas y copia sin conexión. |
 | `app/src/main/java/.../ui/` | Pantallas del reloj. |

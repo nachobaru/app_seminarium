@@ -19,6 +19,8 @@ const ICONOS = {
   coche: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 12h14"/>',
   lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
   calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
+  lavadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M8.6 14.6c1.2-.9 2.2.9 3.4 0s2.2.9 3.4 0"/>',
+  secadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M10.5 12c-.6.8.6 1.4 0 2.2M13.5 12c-.6.8.6 1.4 0 2.2"/>',
 };
 const icono = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -49,6 +51,7 @@ function pintarInicio() {
   resumenHoy();
   resumenTarea();
   resumenCalendario();
+  resumenLavadoras();
 }
 
 async function resumenHoy() {
@@ -152,8 +155,10 @@ async function pintarHoy() {
   const elegido = diaElegido || hoy;
   const id = domingoDe(elegido);
   caja.innerHTML = '<p class="vacio">Cargando la hoja…</p>';
+  const cargaLav = elegido === hoy ? cargarLavadoras() : null;   // a la vez que la hoja
   const s = await semana(id);
-  const agenda = htmlAgenda(elegido);
+  await cargaLav;
+  const agenda = htmlAgenda(elegido) + htmlLavadorasHoy(elegido);
   tabs.replaceChildren();
   if (!s) {
     caja.innerHTML = agenda + '<p class="vacio">No se ha podido cargar la hoja de esta semana. Comprueba la conexión y vuelve a intentarlo.</p>';
@@ -358,6 +363,209 @@ function pintarCumpleanos() {
   $("cumpleanos").innerHTML = h + "</dl></div>";
 }
 
+/* ---------- lavadoras (máquinas en lavadoras-datos.js, estado en la hoja de Google, cálculo en lavadoras.js) ---------- */
+const CLAVE_LAV = "seminarium.v1.lavadoras";   // última copia del estado, para abrir sin conexión
+const LD = LAVADORAS_DATOS;
+// hoja: lo que devuelve el script por máquina; desfase: hora del servidor menos la del móvil (la cuenta atrás no depende del móvil)
+let lav = { hoja: null, desfase: 0, sinConexion: false };
+let lavForm = null;        // formulario «Poner colada» abierto: { id, prog (índice o "otro"), minutos }
+let lavEnviando = false, lavAviso = "", lavCarga = null, lavReloj = null;
+const horaDe = (ms) => new Date(ms - lav.desfase).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+const ahoraLav = () => Date.now() + lav.desfase;
+
+function recibirLav(j) {
+  if (!j || !j.ok || typeof j.maquinas !== "object") throw new Error((j && j.error) || "respuesta");
+  const s = Date.parse(j.ahora);
+  lav = { hoja: j.maquinas, desfase: isNaN(s) ? 0 : s - Date.now(), sinConexion: false };
+  escribir(CLAVE_LAV, { hoja: lav.hoja, desfase: lav.desfase });
+}
+function cargarLavadoras() {
+  if (!LD.script_url) return Promise.resolve();
+  if (lavCarga) return lavCarga;   // una sola descarga a la vez
+  lavCarga = fetch(LD.script_url, { cache: "no-store" }).then((r) => r.json()).then(recibirLav).catch(() => {
+    const c = leer(CLAVE_LAV, null);
+    lav = { hoja: lav.hoja || (c && c.hoja) || null, desfase: lav.hoja ? lav.desfase : (c && c.desfase) || 0, sinConexion: true };
+  }).finally(() => { lavCarga = null; });
+  return lavCarga;
+}
+async function enviarLav(cuerpo) {
+  lavEnviando = true; lavAviso = ""; pintarLavadoras();
+  try {
+    const r = await fetch(LD.script_url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+    recibirLav(await r.json());
+    lavForm = null;
+    if (location.hash.startsWith("#lavadora/")) history.replaceState(null, "", "#lavadoras");
+  } catch (e) {
+    lavAviso = "No se ha podido guardar: comprueba la conexión y vuelve a intentarlo.";
+  } finally { lavEnviando = false; pintarLavadoras(); }
+}
+
+const lavTodas = () => Lavadoras.todas(LD, lav.hoja, ahoraLav());
+const TEXTO_EST = { libre: "Libre", en_marcha: "En marcha", terminada: "Terminada", ropa_dentro: "Ropa dentro" };
+/* Una línea por máquina para la portada y «Hoy». */
+function lineaLav(e) {
+  const n = esc(e.maquina.nombre), q = e.quien === yo() ? "tuya" : esc(e.quien);
+  if (e.estado === "libre") return `${n}: libre`;
+  if (e.estado === "en_marcha") return `${n}: acaba a las ${horaDe(e.fin)} (${q})`;
+  return `${n}: ${e.estado === "terminada" ? "terminada" : "ropa dentro"} (${q})`;
+}
+function tituloLav(todas) {
+  const mia = todas.find((e) => e.estado !== "libre" && e.quien && e.quien === yo());
+  if (mia) return mia.estado === "en_marcha" ? `Tu colada acaba a las ${horaDe(mia.fin)}` : "Tu colada ha terminado";
+  const libres = todas.filter((e) => e.estado === "libre").length;
+  return libres === todas.length ? (libres === 1 ? "Libre" : libres === 2 ? "Las dos libres" : "Todas libres")
+    : libres ? `${libres} libre${libres > 1 ? "s" : ""}` : "Ninguna libre";
+}
+
+async function resumenLavadoras() {
+  const r = $("resumen-lav");
+  if (!LD.script_url || ajustes().ocultos.includes("lavadoras")) { r.hidden = true; return; }
+  if (!lav.hoja) await cargarLavadoras();
+  if (!lav.hoja) { r.hidden = true; return; }
+  const todas = lavTodas();
+  r.hidden = false;
+  r.dataset.alerta = todas.some((e) => e.estado === "ropa_dentro" && e.quien === yo()) ? "si"
+    : todas.some((e) => e.estado === "libre") ? "" : "ocupadas";
+  r.innerHTML = `<small>Lavadoras${lav.sinConexion ? " · sin conexión" : ""}</small><strong>${esc(tituloLav(todas))}</strong>`
+    + `<span>${todas.map(lineaLav).join(" · ")} ›</span>`;
+}
+/* Para la pantalla «Hoy» (solo el día de hoy y si ya se ha descargado). */
+function htmlLavadorasHoy(f) {
+  if (f !== iso(new Date()) || !lav.hoja || ajustes().ocultos.includes("lavadoras")) return "";
+  return `<a class="agenda lav-agenda" href="#lavadoras"><small>Lavadoras</small><ul>`
+    + lavTodas().map((e) => `<li class="est-${e.estado}">${lineaLav(e)}</li>`).join("") + "</ul></a>";
+}
+
+function htmlLavadora(e) {
+  const m = e.maquina, id = esc(m.id), q = esc(e.quien), mia = e.quien && e.quien === yo();
+  let h = `<article class="lavadora est-${e.estado}${mia ? " mia" : ""}" id="lav-${id}">`
+    + `<div class="lav-cab"><div class="ico">${icono(m.tipo === "secadora" ? "secadora" : "lavadora")}</div><h3>${esc(m.nombre)}</h3>`
+    + `<span class="pastilla">${TEXTO_EST[e.estado]}</span></div>`;
+  const prog = e.programa ? ` · ${esc(e.programa)}` : "";
+  if (e.estado === "libre") h += `<p class="lav-grande">Libre</p>`;
+  else if (e.estado === "en_marcha") {
+    h += `<p class="lav-grande">Acaba a las ${horaDe(e.fin)}</p><div class="barra" role="progressbar" aria-valuenow="${Math.round(e.progreso * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(e.progreso * 100).toFixed(1)}%"></i></div>`
+      + `<p class="lav-detalle">${mia ? "<b>Es la tuya</b>" : `La ha puesto <b>${q}</b>`}${prog} · quedan ${Lavadoras.duracion(e.faltan)}</p>`;
+  } else {
+    h += `<p class="lav-grande">${e.estado === "terminada" ? "Ha terminado" : "Ropa dentro"}</p>`
+      + `<p class="lav-detalle">${mia ? "<b>Es tu ropa</b>" : `Ropa de <b>${q}</b>`}${prog} · acabó a las ${horaDe(e.fin)}`
+      + `${e.desde ? `, hace ${Lavadoras.duracion(e.desde)}` : ""}</p>`;
+  }
+  if (lavForm && lavForm.id === m.id) h += htmlFormLav();
+  else {
+    const b = [];
+    if (e.estado !== "libre") b.push(`<button type="button" class="instalar" data-sacar="${id}">${e.estado === "en_marcha" ? "Ya ha acabado" : "Ya la he sacado"}</button>`);
+    if (e.estado !== "en_marcha") b.push(`<button type="button" class="instalar primario" data-poner="${id}">Poner colada</button>`);
+    else b.push(`<button type="button" class="instalar" data-poner="${id}">Corregir</button>`);
+    h += `<div class="botones">${b.join("")}</div>`;
+  }
+  return h + "</article>";
+}
+
+// La duración la pone cada uno (horas y minutos, la que marque la lavadora); se recuerda la última que usó.
+const CLAVE_LAV_DURACION = "seminarium.v1.lavadoras-duracion";
+const minutosForm = () => lavForm.h * 60 + lavForm.m;
+function nuevoFormLav(id) {
+  const d = leer(CLAVE_LAV_DURACION, 60);
+  return { id, h: Math.floor(d / 60), m: d % 60 };
+}
+function htmlFormLav() {
+  let h = '<div class="lav-form">';
+  if (!yo()) {
+    h += `<label class="quien">¿Quién eres? <select id="lav-yo"><option value="">Elige tu nombre</option>`
+      + [...T.personas].sort((a, b) => a.localeCompare(b, "es")).map((n) => `<option>${esc(n)}</option>`).join("") + "</select></label>";
+  }
+  const opciones = (valores, actual, txt) => valores.map((v) => `<option value="${v}"${v === actual ? " selected" : ""}>${txt(v)}</option>`).join("");
+  h += '<p class="suave">¿Cuánto dura el programa?</p><div class="duracion">'
+    + `<label><select id="lav-h" aria-label="Horas">${opciones([0, 1, 2, 3, 4, 5], lavForm.h, (v) => v)}</select> h</label>`
+    + `<label><select id="lav-m" aria-label="Minutos">${opciones(Array.from({ length: 12 }, (_, i) => i * 5), lavForm.m, (v) => String(v).padStart(2, "0"))}</select> min</label></div>`;
+  const min = minutosForm();
+  h += `<p class="lav-acaba">${min >= 1 ? `Acabará a las <b>${horaDe(ahoraLav() + min * 60000)}</b>` : "Pon cuánto dura"}</p>`;
+  return h + `<div class="botones"><button type="button" class="instalar primario" id="lav-empezar"${lavEnviando ? " disabled" : ""}>${lavEnviando ? "Guardando…" : "Empezar"}</button>`
+    + `<button type="button" class="instalar" id="lav-cancelar">Cancelar</button></div></div>`;
+}
+
+function pintarLavadoras() {
+  const caja = $("lavadoras");
+  if (!LD.script_url) {
+    caja.innerHTML = `<div class="panel"><h3>Falta un paso</h3><p class="suave">Para que todos veáis lo mismo al momento, las lavadoras se apuntan en una hoja de Google.
+      Hay que montarla una vez (scripts/lavadoras-script.gs) y poner su dirección en lavadoras-datos.js.</p></div>`;
+    return;
+  }
+  if (!lav.hoja) {
+    caja.innerHTML = '<p class="vacio">Cargando…</p>';
+    cargarLavadoras().then(() => { if (lav.hoja) pintarLavadoras(); else caja.innerHTML = '<p class="vacio">No se ha podido cargar. Comprueba la conexión y vuelve a intentarlo.</p>'; });
+    return;
+  }
+  let h = lavTodas().map(htmlLavadora).join("");
+  if (lavAviso) h = `<p class="origen borrador">${esc(lavAviso)}</p>` + h;
+  if (lav.sinConexion) h += '<p class="origen">Sin conexión: es lo último que se vio, puede no estar al día.</p>';
+  h += '<p class="origen">Apúntate al poner la colada y pulsa «Ya la he sacado» al recogerla. Si te olvidas, a los '
+    + `${LD.aviso_ropa_dentro} minutos de acabar sale «Ropa dentro».</p>`;
+  caja.innerHTML = h;
+}
+
+// Botones de las tarjetas (un solo escuchador para todo lo que se repinta)
+$("lavadoras").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b || lavEnviando) return;
+  const todas = lavTodas();
+  if (b.dataset.poner) {
+    const m = LD.maquinas.find((x) => x.id === b.dataset.poner);
+    lavForm = nuevoFormLav(m.id); lavAviso = "";
+    pintarLavadoras();
+    $("lav-" + m.id).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } else if (b.dataset.sacar) {
+    const e = todas.find((x) => x.maquina.id === b.dataset.sacar);
+    if (e.estado === "en_marcha" && !confirm(`Aún le quedan ${Lavadoras.duracion(e.faltan)}. ¿Seguro que ya no está en marcha?`)) return;
+    enviarLav({ accion: "sacar", maquina: e.maquina.id, quien: yo() });
+  } else if (b.id === "lav-cancelar") { lavForm = null; pintarLavadoras(); }
+  else if (b.id === "lav-empezar") {
+    const m = LD.maquinas.find((x) => x.id === lavForm.id), min = minutosForm();
+    if (!yo()) { lavAviso = "Elige tu nombre para que se sepa de quién es la ropa."; pintarLavadoras(); return; }
+    if (!(min >= 1 && min <= 600)) { lavAviso = "Pon cuánto dura el programa."; pintarLavadoras(); return; }
+    const e = todas.find((x) => x.maquina.id === m.id);
+    if (e.estado === "en_marcha" && e.quien !== yo() && !confirm(`Está apuntada a ${e.quien}. ¿Seguro que la cambias?`)) return;
+    escribir(CLAVE_LAV_DURACION, min);
+    enviarLav({ accion: "poner", maquina: m.id, quien: yo(), programa: "", minutos: min });
+  }
+});
+$("lavadoras").addEventListener("change", (ev) => {
+  if (ev.target.id === "lav-yo") { escribir(CLAVE_TAREAS, { yo: ev.target.value }); lavAviso = ""; pintarLavadoras(); }
+  if (ev.target.id === "lav-h" || ev.target.id === "lav-m") {
+    lavForm[ev.target.id.slice(4)] = Number(ev.target.value); lavAviso = ""; pintarLavadoras();
+  }
+});
+
+/* Mientras se ve la pantalla: la cuenta atrás cada 20 s y lo de los demás cada 30 s (si la app está delante). */
+function vigilarLavadoras(si) {
+  clearInterval(lavReloj); lavReloj = null;
+  if (!si || !LD.script_url) return;
+  let n = 0;
+  lavReloj = setInterval(() => {
+    if (document.hidden) return;
+    if (++n % 3 === 0 && !lavForm && !lavEnviando) cargarLavadoras().then(pintarLavadoras);
+    else if (!lavForm) pintarLavadoras();   // con el formulario abierto no se repinta (se cerraría el desplegable)
+  }, 10000);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  if (!$("v-lavadoras").hidden && !lavForm) cargarLavadoras().then(pintarLavadoras);
+  else if (!$("v-inicio").hidden) cargarLavadoras().then(resumenLavadoras);
+});
+
+/* Desde el QR de cada máquina (#lavadora/ID): abre «Poner colada» de esa máquina (si no está en marcha). */
+async function abrirLavadora(id) {
+  const m = LD.maquinas.find((x) => x.id === id);
+  if (!m || !LD.script_url) return;
+  await cargarLavadoras();
+  const e = lavTodas().find((x) => x.maquina.id === id);
+  if (e && e.estado !== "en_marcha") lavForm = nuevoFormLav(id);
+  pintarLavadoras();
+  const t = $("lav-" + id);
+  if (t) { t.classList.add("destacada"); t.scrollIntoView({ block: "center" }); }
+}
+
 /* ---------- ajustes ---------- */
 function pintarAjustes() {
   const caja = $("ajustes-modulos"); caja.replaceChildren();
@@ -378,8 +586,13 @@ function pintarAjustes() {
 
 /* ---------- navegación ---------- */
 function ir() {
-  const v = location.hash.replace("#", "") || "inicio";
-  for (const n of ["inicio", "hoy", "tareas", "calendario", "cumpleanos", "ajustes"]) $("v-" + n).hidden = n !== v;
+  let [v, arg] = location.hash.replace("#", "").split("/");
+  v = v || "inicio";
+  if (v === "lavadora") v = "lavadoras";   // #lavadora/ID: el QR de cada máquina
+  const vistas = ["inicio", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
+  if (!vistas.includes(v)) v = "inicio";
+  for (const n of vistas) $("v-" + n).hidden = n !== v;
+  vigilarLavadoras(v === "lavadoras");
   if (v === "inicio") pintarInicio();
   if (v === "hoy") { diaElegido = null; pintarHoy(); }
   if (v === "tareas") { tareasLunes = null; pintarTareas(); }
@@ -387,6 +600,7 @@ function ir() {
   if (v === "cumpleanos") pintarCumpleanos();
   if (v === "ajustes") pintarAjustes();
   window.scrollTo(0, 0);
+  if (v === "lavadoras") { lavForm = null; lavAviso = ""; if (arg) abrirLavadora(decodeURIComponent(arg)); else { pintarLavadoras(); cargarLavadoras().then(pintarLavadoras); } }
 }
 addEventListener("hashchange", ir);
 ir();

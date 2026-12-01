@@ -13,6 +13,8 @@ const MODULOS = [
     url: "#tareas", ocultable: true },
   { id: "calendario", nombre: "Calendario", desc: "Calendario del ISET y cumpleaños de la comunidad.", icono: "calendario",
     url: "#calendario", ocultable: true },
+  { id: "lavadoras", nombre: "Lavadoras", desc: "Quién ha puesto cada lavadora y cuándo acaba.", icono: "lavadora",
+    url: "#lavadoras", ocultable: true },
 ];
 
 /* Dónde está la hoja de la semana que publica Liturgia (hoy.json lo genera su GitHub Action). */
