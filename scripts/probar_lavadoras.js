@@ -31,6 +31,6 @@ const ids = D.maquinas.map((m) => m.id);
 assert.strictEqual(new Set(ids).size, ids.length, "ids repetidos");
 for (const m of D.maquinas) {
   assert.ok(/^[\w-]{1,20}$/.test(m.id), m.id);
-  for (const p of m.programas) assert.ok(p.minutos >= 1 && p.minutos <= 600, m.id + " " + p.nombre);
+  for (const p of m.programas || []) assert.ok(p.minutos >= 1 && p.minutos <= 600, m.id + " " + p.nombre);
 }
 console.log("Lavadoras: todo bien.");

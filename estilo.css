@@ -250,14 +250,10 @@ i.m-evento { background: var(--granate); }
 .instalar:disabled { opacity: .6; cursor: default; }
 .lav-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
 .lav-form .suave { margin: 0 0 6px; }
-.programas { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-.programas button { padding: 9px 10px; border-radius: 12px; border: 1px solid var(--borde); background: var(--papel); color: var(--tinta);
-  font: inherit; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.2; }
-.programas button small { display: block; font-weight: 400; font-size: .78rem; color: var(--suave); }
-.programas button[aria-pressed=true] { background: var(--granate-boton, #7b1e2b); border-color: var(--granate-boton, #7b1e2b); color: #fff; }
-.programas button[aria-pressed=true] small { color: #f3dede; }
-.minutos { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--suave); }
-.minutos input { width: 96px; font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--tinta); }
+.duracion { display: flex; gap: 14px; flex-wrap: wrap; }
+.duracion label { display: flex; align-items: center; gap: 6px; color: var(--suave); }
+.duracion select { font: 600 1.25rem var(--serif); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--borde);
+  background: var(--tarjeta); color: var(--tinta); min-width: 72px; }
 .lav-acaba { margin: 10px 0 0; color: var(--suave); }
 .lav-acaba b { color: var(--tinta); }
 .lav-agenda li { --c: #3f8a55; }

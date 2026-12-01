@@ -451,7 +451,7 @@ function htmlLavadora(e) {
       + `<p class="lav-detalle">${mia ? "<b>Es tu ropa</b>" : `Ropa de <b>${q}</b>`}${prog} · acabó a las ${horaDe(e.fin)}`
       + `${e.desde ? `, hace ${Lavadoras.duracion(e.desde)}` : ""}</p>`;
   }
-  if (lavForm && lavForm.id === m.id) h += htmlFormLav(m);
+  if (lavForm && lavForm.id === m.id) h += htmlFormLav();
   else {
     const b = [];
     if (e.estado !== "libre") b.push(`<button type="button" class="instalar" data-sacar="${id}">${e.estado === "en_marcha" ? "Ya ha acabado" : "Ya la he sacado"}</button>`);
@@ -462,21 +462,25 @@ function htmlLavadora(e) {
   return h + "</article>";
 }
 
-function minutosForm(m) {
-  return lavForm.prog === "otro" ? Number(lavForm.minutos) : (m.programas[lavForm.prog] || {}).minutos;
+// La duración la pone cada uno (horas y minutos, la que marque la lavadora); se recuerda la última que usó.
+const CLAVE_LAV_DURACION = "seminarium.v1.lavadoras-duracion";
+const minutosForm = () => lavForm.h * 60 + lavForm.m;
+function nuevoFormLav(id) {
+  const d = leer(CLAVE_LAV_DURACION, 60);
+  return { id, h: Math.floor(d / 60), m: d % 60 };
 }
-function htmlFormLav(m) {
+function htmlFormLav() {
   let h = '<div class="lav-form">';
   if (!yo()) {
     h += `<label class="quien">¿Quién eres? <select id="lav-yo"><option value="">Elige tu nombre</option>`
       + [...T.personas].sort((a, b) => a.localeCompare(b, "es")).map((n) => `<option>${esc(n)}</option>`).join("") + "</select></label>";
   }
-  h += '<p class="suave">Programa</p><div class="programas">'
-    + m.programas.map((p, i) => `<button type="button" data-prog="${i}" aria-pressed="${lavForm.prog === i}">${esc(p.nombre)}<small>${Lavadoras.duracion(p.minutos)}</small></button>`).join("")
-    + `<button type="button" data-prog="otro" aria-pressed="${lavForm.prog === "otro"}">Otro<small>pon los minutos</small></button></div>`;
-  if (lavForm.prog === "otro") h += `<label class="minutos">Minutos <input type="number" id="lav-min" inputmode="numeric" min="1" max="600" value="${esc(lavForm.minutos || "")}"></label>`;
-  const min = minutosForm(m);
-  h += `<p class="lav-acaba">${min >= 1 && min <= 600 ? `Acabará a las <b>${horaDe(ahoraLav() + min * 60000)}</b>` : "Elige un programa"}</p>`;
+  const opciones = (valores, actual, txt) => valores.map((v) => `<option value="${v}"${v === actual ? " selected" : ""}>${txt(v)}</option>`).join("");
+  h += '<p class="suave">¿Cuánto dura el programa?</p><div class="duracion">'
+    + `<label><select id="lav-h" aria-label="Horas">${opciones([0, 1, 2, 3, 4, 5], lavForm.h, (v) => v)}</select> h</label>`
+    + `<label><select id="lav-m" aria-label="Minutos">${opciones(Array.from({ length: 12 }, (_, i) => i * 5), lavForm.m, (v) => String(v).padStart(2, "0"))}</select> min</label></div>`;
+  const min = minutosForm();
+  h += `<p class="lav-acaba">${min >= 1 ? `Acabará a las <b>${horaDe(ahoraLav() + min * 60000)}</b>` : "Pon cuánto dura"}</p>`;
   return h + `<div class="botones"><button type="button" class="instalar primario" id="lav-empezar"${lavEnviando ? " disabled" : ""}>${lavEnviando ? "Guardando…" : "Empezar"}</button>`
     + `<button type="button" class="instalar" id="lav-cancelar">Cancelar</button></div></div>`;
 }
@@ -493,15 +497,12 @@ function pintarLavadoras() {
     cargarLavadoras().then(() => { if (lav.hoja) pintarLavadoras(); else caja.innerHTML = '<p class="vacio">No se ha podido cargar. Comprueba la conexión y vuelve a intentarlo.</p>'; });
     return;
   }
-  // No repintar mientras se escriben los minutos (se perdería el foco)
-  const enfocado = document.activeElement && document.activeElement.id === "lav-min";
   let h = lavTodas().map(htmlLavadora).join("");
   if (lavAviso) h = `<p class="origen borrador">${esc(lavAviso)}</p>` + h;
   if (lav.sinConexion) h += '<p class="origen">Sin conexión: es lo último que se vio, puede no estar al día.</p>';
   h += '<p class="origen">Apúntate al poner la colada y pulsa «Ya la he sacado» al recogerla. Si te olvidas, a los '
     + `${LD.aviso_ropa_dentro} minutos de acabar sale «Ropa dentro».</p>`;
   caja.innerHTML = h;
-  if (enfocado) $("lav-min").focus();
 }
 
 // Botones de las tarjetas (un solo escuchador para todo lo que se repinta)
@@ -511,33 +512,29 @@ $("lavadoras").addEventListener("click", (ev) => {
   const todas = lavTodas();
   if (b.dataset.poner) {
     const m = LD.maquinas.find((x) => x.id === b.dataset.poner);
-    lavForm = { id: m.id, prog: m.programas.length ? null : "otro", minutos: "" }; lavAviso = "";
+    lavForm = nuevoFormLav(m.id); lavAviso = "";
     pintarLavadoras();
     $("lav-" + m.id).scrollIntoView({ block: "nearest", behavior: "smooth" });
   } else if (b.dataset.sacar) {
     const e = todas.find((x) => x.maquina.id === b.dataset.sacar);
     if (e.estado === "en_marcha" && !confirm(`Aún le quedan ${Lavadoras.duracion(e.faltan)}. ¿Seguro que ya no está en marcha?`)) return;
     enviarLav({ accion: "sacar", maquina: e.maquina.id, quien: yo() });
-  } else if (b.dataset.prog !== undefined) {
-    lavForm.prog = b.dataset.prog === "otro" ? "otro" : Number(b.dataset.prog);
-    pintarLavadoras();
-    if (lavForm.prog === "otro") $("lav-min").focus();
   } else if (b.id === "lav-cancelar") { lavForm = null; pintarLavadoras(); }
   else if (b.id === "lav-empezar") {
-    const m = LD.maquinas.find((x) => x.id === lavForm.id), min = minutosForm(m);
+    const m = LD.maquinas.find((x) => x.id === lavForm.id), min = minutosForm();
     if (!yo()) { lavAviso = "Elige tu nombre para que se sepa de quién es la ropa."; pintarLavadoras(); return; }
-    if (!(min >= 1 && min <= 600)) { lavAviso = "Elige un programa o pon los minutos (de 1 a 600)."; pintarLavadoras(); return; }
+    if (!(min >= 1 && min <= 600)) { lavAviso = "Pon cuánto dura el programa."; pintarLavadoras(); return; }
     const e = todas.find((x) => x.maquina.id === m.id);
     if (e.estado === "en_marcha" && e.quien !== yo() && !confirm(`Está apuntada a ${e.quien}. ¿Seguro que la cambias?`)) return;
-    const p = lavForm.prog === "otro" ? "" : m.programas[lavForm.prog].nombre;
-    enviarLav({ accion: "poner", maquina: m.id, quien: yo(), programa: p, minutos: min });
+    escribir(CLAVE_LAV_DURACION, min);
+    enviarLav({ accion: "poner", maquina: m.id, quien: yo(), programa: "", minutos: min });
   }
-});
-$("lavadoras").addEventListener("input", (ev) => {
-  if (ev.target.id === "lav-min") { lavForm.minutos = ev.target.value; pintarLavadoras(); }
 });
 $("lavadoras").addEventListener("change", (ev) => {
   if (ev.target.id === "lav-yo") { escribir(CLAVE_TAREAS, { yo: ev.target.value }); lavAviso = ""; pintarLavadoras(); }
+  if (ev.target.id === "lav-h" || ev.target.id === "lav-m") {
+    lavForm[ev.target.id.slice(4)] = Number(ev.target.value); lavAviso = ""; pintarLavadoras();
+  }
 });
 
 /* Mientras se ve la pantalla: la cuenta atrás cada 20 s y lo de los demás cada 30 s (si la app está delante). */
@@ -548,7 +545,7 @@ function vigilarLavadoras(si) {
   lavReloj = setInterval(() => {
     if (document.hidden) return;
     if (++n % 3 === 0 && !lavForm && !lavEnviando) cargarLavadoras().then(pintarLavadoras);
-    else if (!document.activeElement || document.activeElement.id !== "lav-min") pintarLavadoras();
+    else if (!lavForm) pintarLavadoras();   // con el formulario abierto no se repinta (se cerraría el desplegable)
   }, 10000);
 }
 document.addEventListener("visibilitychange", () => {
@@ -563,7 +560,7 @@ async function abrirLavadora(id) {
   if (!m || !LD.script_url) return;
   await cargarLavadoras();
   const e = lavTodas().find((x) => x.maquina.id === id);
-  if (e && e.estado !== "en_marcha") lavForm = { id, prog: m.programas.length ? null : "otro", minutos: "" };
+  if (e && e.estado !== "en_marcha") lavForm = nuevoFormLav(id);
   pintarLavadoras();
   const t = $("lav-" + id);
   if (t) { t.classList.add("destacada"); t.scrollIntoView({ block: "center" }); }

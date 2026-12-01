@@ -11,8 +11,8 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
   avisos, y una sección de **Cumpleaños** de la comunidad que cada uno puede añadir a su calendario
   (Google Calendar, iPhone, Outlook) con la suscripción `cumpleanos.ics`. Lo de cada día sale también en la portada y en «Hoy».
 - **Reloj** (`reloj/`): app para relojes Wear OS con tu tarea, las oraciones del día y un tile. Ver `reloj/README.md`.
-- **Lavadoras**: quién ha puesto cada lavadora, con qué programa y a qué hora acaba, igual para todos al momento.
-  Se apunta uno en dos toques (el nombre es el elegido en Tareas) y pulsa «Ya la he sacado» al recoger; si nadie lo
+- **Lavadoras**: quién ha puesto cada lavadora y a qué hora acaba, igual para todos al momento.
+  Se apunta uno poniendo cuánto dura, en horas y minutos (el nombre es el elegido en Tareas), y pulsa «Ya la he sacado» al recoger; si nadie lo
   pulsa, a los 15 minutos de acabar sale «Ropa dentro». Cada máquina lleva pegado un QR que abre directamente su
   ficha (`#lavadora/ID`). El resumen sale en la portada, en «Hoy» y en el reloj (que además avisa cuando acaba tu colada).
 - **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
@@ -33,7 +33,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | `cumpleanos-datos.js` | **Cumpleaños**: solo nombre de pila (la web es pública). Tras editarlo: `node scripts/generar_ics.js` |
 | `calendario.js` | Cálculo del calendario y del `.ics` (se prueba con `node scripts/probar_calendario.js`) |
 | `cumpleanos.ics` | Calendario de cumpleaños para suscribirse; lo genera `scripts/generar_ics.js` |
-| `lavadoras-datos.js` | **Máquinas y programas** (con sus minutos) y la URL del script. Lo que se edita. |
+| `lavadoras-datos.js` | **Máquinas** y la URL del script (la duración de cada colada la pone quien la pone). Lo que se edita. |
 | `lavadoras.js` | Estado de cada máquina (se prueba con `node scripts/probar_lavadoras.js`) |
 | `scripts/lavadoras-script.gs` | Script de la hoja de Google donde se apunta quién ha puesto cada máquina. Cómo montarlo: al principio del fichero. |
 | `scripts/generar_qr_lavadoras.py` | Hoja con los QR de cada máquina para imprimir (`pip install segno reportlab`) |

@@ -456,15 +456,16 @@ private fun UnaLavadora(estado: Estado, poner: (String, Lavadoras.Programa) -> U
                 label = { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Ya ha acabado" else "Ya la he sacado") },
             )
         }
-        item { ListHeader { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Corregir" else "Poner colada", color = Paleta.oro) } }
+        item { ListHeader { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Corregir: ¿cuánto dura?" else "Poner colada: ¿cuánto dura?", color = Paleta.oro) } }
         if (estado.yo == null) item { Nota("Primero elige tu nombre (en la pantalla principal).") }
-        for (p in e.maquina.programas) item {
+        // La duración la pone cada uno (la que marque la lavadora), de cuarto en cuarto de hora.
+        for (min in (30..240 step 15)) item {
             Chip(
                 modifier = Modifier.fillMaxWidth(), enabled = !estado.enviando,
                 colors = if (e.estado == Lavadoras.Est.EN_MARCHA) ChipDefaults.secondaryChipColors() else coloresChip,
-                onClick = { poner(e.maquina.id, p) },
-                label = { Text(p.nombre) },
-                secondaryLabel = { Text(Lavadoras.duracion(p.minutos)) },
+                onClick = { poner(e.maquina.id, Lavadoras.Programa("", min)) },
+                label = { Text(Lavadoras.duracion(min)) },
+                secondaryLabel = { Text("Acaba a las " + hora(estado, estado.lavadoras!!.ahora().plusSeconds(min * 60L))) },
             )
         }
     }
