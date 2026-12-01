@@ -1,7 +1,8 @@
 """Hoja para imprimir con el código QR de cada máquina (para pegarlo en la lavadora).
 
     pip install segno reportlab
-    python scripts/generar_qr_lavadoras.py [salida.pdf]
+    python scripts/generar_qr_lavadoras.py [salida.pdf]          # todas, dos por hoja A4
+    python scripts/generar_qr_lavadoras.py --uno-por-pdf [carpeta] # un PDF por máquina (lavadora-ID.pdf)
 
 Lee las máquinas de lavadoras-datos.js (con Node). Cada QR abre Seminarium en esa máquina:
 https://nachobaru.github.io/app_seminarium/#lavadora/ID. Solo hay que reimprimir si cambia el id de una máquina.
@@ -25,16 +26,15 @@ GRANATE, ORO, SUAVE = HexColor("#7b1e2b"), HexColor("#b48a3c"), HexColor("#7b6f6
 
 datos = json.loads(subprocess.check_output(
     ["node", "-e", "process.stdout.write(JSON.stringify(require(process.argv[1])))", str(RAIZ / "lavadoras-datos.js")]))
-salida = Path(sys.argv[1] if len(sys.argv) > 1 else "lavadoras-qr.pdf")
+separados = "--uno-por-pdf" in sys.argv
+args = [x for x in sys.argv[1:] if x != "--uno-por-pdf"]
 escudo = ImageReader(str(RAIZ / "icono-192.png"))
-
-c = canvas.Canvas(str(salida), pagesize=A4)
-c.setTitle("Lavadoras · códigos QR")
 ancho, alto = A4
-maquinas = datos["maquinas"]
-for n, m in enumerate(maquinas):
-    # Dos por página, cada una en media hoja (se recorta por la línea de puntos).
-    arriba = alto - (n % 2) * alto / 2
+MEDIA = (ancho, alto / 2)   # media hoja A4: el tamaño de cada cartel
+
+
+def cartel(c, m, arriba):
+    """Dibuja el cartel de una máquina en la media hoja que empieza (por arriba) en esa altura."""
     cx = ancho / 2
     c.setStrokeColor(GRANATE); c.setLineWidth(2)
     c.roundRect(20 * mm, arriba - alto / 2 + 12 * mm, ancho - 40 * mm, alto / 2 - 24 * mm, 8 * mm)
@@ -52,6 +52,27 @@ for n, m in enumerate(maquinas):
     c.drawCentredString(cx, arriba - 128 * mm, "y pulsa «Ya la he sacado» al recogerla. Así todos saben cuándo queda libre.")
     c.setFillColor(ORO); c.setFont("Helvetica", 8)
     c.drawCentredString(cx, arriba - 133 * mm, "Seminarium → Lavadoras")
+
+
+maquinas = datos["maquinas"]
+if separados:
+    carpeta = Path(args[0] if args else ".")
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for m in maquinas:
+        f = carpeta / f"lavadora-{m['id']}.pdf"
+        c = canvas.Canvas(str(f), pagesize=MEDIA)
+        c.setTitle(f"{m['nombre']} · código QR")
+        cartel(c, m, alto / 2)
+        c.showPage(); c.save()
+        print(f)
+    sys.exit(0)
+
+salida = Path(args[0] if args else "lavadoras-qr.pdf")
+c = canvas.Canvas(str(salida), pagesize=A4)
+c.setTitle("Lavadoras · códigos QR")
+for n, m in enumerate(maquinas):
+    # Dos por página, cada una en media hoja (se recorta por la línea de puntos).
+    cartel(c, m, alto - (n % 2) * alto / 2)
     if n % 2 == 0:
         c.setStrokeColor(SUAVE); c.setLineWidth(.5); c.setDash(2, 3)
         c.line(10 * mm, alto / 2, ancho - 10 * mm, alto / 2); c.setDash()
