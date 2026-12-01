@@ -10,6 +10,7 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
 - **Calendario**: el calendario del ISET por meses (lectivo, festivos y vacaciones, exámenes, ejercicios) con sus
   avisos, y una sección de **Cumpleaños** de la comunidad que cada uno puede añadir a su calendario
   (Google Calendar, iPhone, Outlook) con la suscripción `cumpleanos.ics`. Lo de cada día sale también en la portada y en «Hoy».
+- **Reloj** (`reloj/`): app para relojes Wear OS con tu tarea, las oraciones del día y un tile. Ver `reloj/README.md`.
 - **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
   **publicado** el encargado de liturgia desde Liturgia → «Publicar». Si esa semana aún no está publicada,
   muestra el borrador calculado y lo avisa. Sin conexión, enseña lo último que se vio.
