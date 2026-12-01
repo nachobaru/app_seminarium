@@ -38,6 +38,11 @@ class Repositorio(contexto: Context, private val espera: Int = 10_000) {
         get() = prefs.getString("yo", null)
         set(v) { prefs.edit().putString("yo", v).apply() }
 
+    /** Última duración de colada elegida en el reloj (minutos), para proponerla la próxima vez. */
+    var ultimaDuracion: Int
+        get() = prefs.getInt("ultima_duracion", 60)
+        set(v) { prefs.edit().putInt("ultima_duracion", v).apply() }
+
     private fun descargar(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = espera

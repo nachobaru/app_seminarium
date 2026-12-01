@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -35,6 +39,8 @@ import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.ListHeader
 import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material.Picker
+import androidx.wear.compose.material.rememberPickerState
 import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.Text
@@ -133,8 +139,16 @@ fun App() {
         }
         composable("lavadora") {
             UnaLavadora(estado,
-                poner = { m, p -> if (estado.yo == null) nav.navigate("nombre") else mandar { repo.poner(it, m, p) } },
+                poner = { if (estado.yo == null) nav.navigate("nombre") else nav.navigate("duracion") },
                 sacar = { m -> mandar { repo.sacar(it, m) } })
+        }
+        composable("duracion") {
+            ElegirDuracion(estado, repo.ultimaDuracion) { min ->
+                val m = estado.lavElegida ?: return@ElegirDuracion
+                repo.ultimaDuracion = min
+                mandar { repo.poner(it, m, Lavadoras.Programa("", min)) }
+                nav.popBackStack()
+            }
         }
         composable("tarea") { MiTarea(estado, hoy) }
         composable("oraciones") {
@@ -425,7 +439,7 @@ private fun ListaLavadoras(estado: Estado, abrir: (String) -> Unit) {
 }
 
 @Composable
-private fun UnaLavadora(estado: Estado, poner: (String, Lavadoras.Programa) -> Unit, sacar: (String) -> Unit) {
+private fun UnaLavadora(estado: Estado, poner: () -> Unit, sacar: (String) -> Unit) {
     @Suppress("UNUSED_VARIABLE") val t = estado.tic
     val e = estado.lavadoras?.todas()?.firstOrNull { it.maquina.id == estado.lavElegida }
     Pantalla {
@@ -461,16 +475,49 @@ private fun UnaLavadora(estado: Estado, poner: (String, Lavadoras.Programa) -> U
                 label = { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Ya ha acabado" else "Ya la he sacado") },
             )
         }
-        item { ListHeader { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Corregir: ¿cuánto dura?" else "Poner colada: ¿cuánto dura?", color = Paleta.oro) } }
-        if (estado.yo == null) item { Nota("Primero elige tu nombre (en la pantalla principal).") }
-        // La duración la pone cada uno (la que marque la lavadora), de cuarto en cuarto de hora.
-        for (min in (30..240 step 15)) item {
+        if (estado.yo == null) item { Nota("Primero elige tu nombre.") }
+        item {
             Chip(
-                modifier = Modifier.fillMaxWidth(), enabled = !estado.enviando,
+                modifier = Modifier.fillMaxWidth(), enabled = !estado.enviando, onClick = poner,
                 colors = if (e.estado == Lavadoras.Est.EN_MARCHA) ChipDefaults.secondaryChipColors() else coloresChip,
-                onClick = { poner(e.maquina.id, Lavadoras.Programa("", min)) },
-                label = { Text(Lavadoras.duracion(min)) },
-                secondaryLabel = { Text("Acaba a las " + hora(estado, estado.lavadoras!!.ahora().plusSeconds(min * 60L))) },
+                label = { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Corregir" else "Poner colada") },
+                secondaryLabel = { Text("Elegir cuánto dura") },
+            )
+        }
+    }
+}
+
+/** Dos ruedas, horas y minutos (de uno en uno), como un despertador. */
+@Composable
+private fun ElegirDuracion(estado: Estado, inicial: Int, elegir: (Int) -> Unit) {
+    val horas = rememberPickerState(initialNumberOfOptions = 6, initiallySelectedOption = (inicial / 60).coerceIn(0, 5))
+    val minutos = rememberPickerState(initialNumberOfOptions = 60, initiallySelectedOption = inicial % 60)
+    @Suppress("UNUSED_VARIABLE") val t = estado.tic
+    val total = horas.selectedOption * 60 + minutos.selectedOption
+    Scaffold(timeText = { TimeText() }) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(top = 26.dp, bottom = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text("¿Cuánto dura?", color = Paleta.oro, style = MaterialTheme.typography.caption1)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(100.dp)) {
+                Picker(state = horas, contentDescription = "Horas", modifier = Modifier.width(52.dp).fillMaxHeight()) {
+                    Text("$it", fontFamily = FontFamily.Serif, fontSize = 30.sp, color = Paleta.oroClaro)
+                }
+                Text("h", color = Paleta.suave, modifier = Modifier.padding(end = 8.dp))
+                Picker(state = minutos, contentDescription = "Minutos", modifier = Modifier.width(60.dp).fillMaxHeight()) {
+                    Text("%02d".format(it), fontFamily = FontFamily.Serif, fontSize = 30.sp, color = Paleta.oroClaro)
+                }
+                Text("min", color = Paleta.suave)
+            }
+            Text(
+                if (total > 0 && estado.lavadoras != null) "Acaba a las " + hora(estado, estado.lavadoras!!.ahora().plusSeconds(total * 60L)) else "Elige la duración",
+                color = Paleta.tinta, style = MaterialTheme.typography.caption2,
+            )
+            CompactChip(
+                onClick = { if (total > 0) elegir(total) }, enabled = total > 0 && !estado.enviando,
+                label = { Text("Empezar") }, colors = coloresChip,
             )
         }
     }
