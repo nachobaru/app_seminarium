@@ -44,10 +44,13 @@ import androidx.wear.compose.material.VignettePosition
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import io.github.nachobaru.seminarium.reloj.aviso.AvisoColada
+import io.github.nachobaru.seminarium.reloj.datos.Lavadoras
 import io.github.nachobaru.seminarium.reloj.datos.Liturgia
 import io.github.nachobaru.seminarium.reloj.datos.Repositorio
 import io.github.nachobaru.seminarium.reloj.datos.Tareas
 import io.github.nachobaru.seminarium.reloj.tile.TileSeminarium
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.Collator
 import java.time.LocalDate
@@ -61,6 +64,12 @@ private class Estado {
     var cargandoTareas by mutableStateOf(true)
     val liturgia = mutableStateMapOf<LocalDate, Repositorio.SemanaLiturgia?>()   // por domingo de la semana
     var cargandoLiturgia by mutableStateOf(true)
+    var lavadoras by mutableStateOf<Repositorio.EstadoLavadoras?>(null)
+    var cargandoLavadoras by mutableStateOf(true)
+    var lavElegida by mutableStateOf<String?>(null)    // id de la máquina que se está viendo
+    var enviando by mutableStateOf(false)
+    var errorEnvio by mutableStateOf(false)
+    var tic by mutableIntStateOf(0)                       // para repintar la cuenta atrás
 }
 
 @Composable
@@ -76,7 +85,30 @@ fun App() {
         if (id !in estado.liturgia) estado.liturgia[id] = repo.liturgia(dia)
     }
 
+    suspend fun cargarLavadoras() {
+        repo.lavadoras()?.let { estado.lavadoras = it }
+        estado.cargandoLavadoras = false
+        AvisoColada.programar(contexto, estado.lavadoras, estado.yo)
+    }
+    fun mandar(accion: suspend (Lavadoras) -> Repositorio.EstadoLavadoras?) {
+        val datos = estado.lavadoras?.datos ?: return
+        alcance.launch {
+            estado.enviando = true; estado.errorEnvio = false
+            val nuevo = accion(datos)
+            if (nuevo != null) {
+                estado.lavadoras = nuevo
+                AvisoColada.programar(contexto, nuevo, estado.yo)
+                TileSeminarium.actualizar(contexto)
+            } else estado.errorEnvio = true
+            estado.enviando = false
+        }
+    }
+
     LaunchedEffect(Unit) {
+        launch { cargarLavadoras() }
+        launch {
+            while (true) { delay(20_000); estado.tic++; if (estado.tic % 3 == 0) cargarLavadoras() }
+        }
         launch {
             val (t, copia) = repo.tareas()
             estado.tareas = t; estado.tareasCopia = copia; estado.cargandoTareas = false
@@ -92,7 +124,17 @@ fun App() {
             Inicio(estado, hoy,
                 tarea = { nav.navigate(if (estado.yo == null) "nombre" else "tarea") },
                 oraciones = { nav.navigate("oraciones") },
+                lavadoras = { nav.navigate("lavadoras") },
                 nombre = { nav.navigate("nombre") })
+        }
+        composable("lavadoras") {
+            LaunchedEffect(Unit) { cargarLavadoras() }
+            ListaLavadoras(estado) { id -> estado.lavElegida = id; estado.errorEnvio = false; nav.navigate("lavadora") }
+        }
+        composable("lavadora") {
+            UnaLavadora(estado,
+                poner = { m, p -> if (estado.yo == null) nav.navigate("nombre") else mandar { repo.poner(it, m, p) } },
+                sacar = { m -> mandar { repo.sacar(it, m) } })
         }
         composable("tarea") { MiTarea(estado, hoy) }
         composable("oraciones") {
@@ -102,6 +144,7 @@ fun App() {
             ElegirNombre(estado) { n ->
                 repo.yo = n; estado.yo = n
                 TileSeminarium.actualizar(contexto)
+                AvisoColada.programar(contexto, estado.lavadoras, n)
                 nav.popBackStack()
                 if (nav.currentDestination?.route == "inicio") nav.navigate("tarea")
             }
@@ -144,7 +187,7 @@ private fun Nota(texto: String, color: Color = Paleta.suave) = Text(
 )
 
 @Composable
-private fun Inicio(estado: Estado, hoy: LocalDate, tarea: () -> Unit, oraciones: () -> Unit, nombre: () -> Unit) {
+private fun Inicio(estado: Estado, hoy: LocalDate, tarea: () -> Unit, oraciones: () -> Unit, lavadoras: () -> Unit, nombre: () -> Unit) {
     val dia = estado.liturgia[Liturgia.domingoDe(hoy)]?.hoja?.dias?.firstOrNull { it.fecha == hoy }
     Pantalla {
         item { ListHeader { Titulo("Seminarium") } }
@@ -170,6 +213,13 @@ private fun Inicio(estado: Estado, hoy: LocalDate, tarea: () -> Unit, oraciones:
                     )
                 },
                 icon = dia?.let { { Punto(Paleta.liturgico(it.color)) } },
+            )
+        }
+        if (estado.lavadoras != null) item {
+            Chip(
+                modifier = Modifier.fillMaxWidth(), colors = coloresChip, onClick = lavadoras,
+                label = { Text("Lavadoras") },
+                secondaryLabel = { Text(resumenLavadoras(estado), maxLines = 2) },
             )
         }
         if (estado.yo != null) item {
@@ -305,6 +355,116 @@ private fun ElegirNombre(estado: Estado, elegir: (String) -> Unit) {
             Chip(
                 modifier = Modifier.fillMaxWidth(), onClick = { elegir(p) }, label = { Text(p) },
                 colors = if (p == estado.yo) coloresChip else ChipDefaults.secondaryChipColors(),
+            )
+        }
+    }
+}
+
+/* ---------- lavadoras ---------- */
+
+private val HORA = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+/** Hora del servidor pasada a la hora del reloj, en su zona. */
+private fun hora(estado: Estado, fin: java.time.Instant) =
+    fin.minusMillis(estado.lavadoras?.desfaseMs ?: 0).atZone(java.time.ZoneId.systemDefault()).format(HORA)
+
+private fun quien(estado: Estado, e: Lavadoras.Estado) = if (e.quien == estado.yo) "tuya" else e.quien
+
+private fun lineaLavadora(estado: Estado, e: Lavadoras.Estado): String = when (e.estado) {
+    Lavadoras.Est.LIBRE -> "Libre"
+    Lavadoras.Est.EN_MARCHA -> "Acaba ${hora(estado, e.fin!!)} · ${quien(estado, e)}"
+    Lavadoras.Est.TERMINADA -> "Terminada · ${quien(estado, e)}"
+    Lavadoras.Est.ROPA_DENTRO -> "Ropa dentro · ${quien(estado, e)}"
+}
+
+private fun resumenLavadoras(estado: Estado): String {
+    @Suppress("UNUSED_VARIABLE") val t = estado.tic
+    val l = estado.lavadoras ?: return "Cargando…"
+    val todas = l.todas() ?: return if (l.datos.scriptUrl.isBlank()) "Aún sin montar" else "Sin conexión"
+    val mia = todas.firstOrNull { it.estado != Lavadoras.Est.LIBRE && it.quien == estado.yo }
+    if (mia != null) return if (mia.estado == Lavadoras.Est.EN_MARCHA) "La tuya acaba a las ${hora(estado, mia.fin!!)}" else "Tu colada ha terminado"
+    val libres = todas.count { it.estado == Lavadoras.Est.LIBRE }
+    return when {
+        libres == todas.size -> if (libres == 1) "Libre" else "Todas libres"
+        libres == 0 -> "Ninguna libre"
+        else -> "$libres libre" + (if (libres > 1) "s" else "") + " de ${todas.size}"
+    }
+}
+
+private fun colorEstado(e: Lavadoras.Est) = when (e) {
+    Lavadoras.Est.LIBRE -> Color(0xFF4F9A62)
+    Lavadoras.Est.EN_MARCHA -> Paleta.granateClaro
+    Lavadoras.Est.TERMINADA -> Paleta.oro
+    Lavadoras.Est.ROPA_DENTRO -> Color(0xFFE0662F)
+}
+
+@Composable
+private fun ListaLavadoras(estado: Estado, abrir: (String) -> Unit) {
+    @Suppress("UNUSED_VARIABLE") val t = estado.tic
+    val l = estado.lavadoras
+    val todas = l?.todas()
+    Pantalla {
+        item { ListHeader { Titulo("Lavadoras") } }
+        when {
+            l == null -> item { Nota(if (estado.cargandoLavadoras) "Cargando…" else "No se han podido descargar. Comprueba la conexión del reloj.") }
+            l.datos.scriptUrl.isBlank() -> item { Nota("Falta montar la hoja de Google de las lavadoras.") }
+            todas == null -> item { Nota("Sin conexión.") }
+            else -> {
+                for (e in todas) item {
+                    Chip(
+                        modifier = Modifier.fillMaxWidth(), onClick = { abrir(e.maquina.id) },
+                        colors = ChipDefaults.secondaryChipColors(),
+                        label = { Text(e.maquina.nombre) },
+                        secondaryLabel = { Text(lineaLavadora(estado, e), color = colorEstado(e.estado), maxLines = 2) },
+                        icon = { Punto(colorEstado(e.estado)) },
+                    )
+                }
+                if (l.sinConexion) item { Nota("Sin conexión: es lo último que se vio.") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnaLavadora(estado: Estado, poner: (String, Lavadoras.Programa) -> Unit, sacar: (String) -> Unit) {
+    @Suppress("UNUSED_VARIABLE") val t = estado.tic
+    val e = estado.lavadoras?.todas()?.firstOrNull { it.maquina.id == estado.lavElegida }
+    Pantalla {
+        if (e == null) { item { Nota("Sin datos.") }; return@Pantalla }
+        item { ListHeader { Titulo(e.maquina.nombre) } }
+        item {
+            Text(e.estado.texto, color = colorEstado(e.estado), fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+        when (e.estado) {
+            Lavadoras.Est.LIBRE -> {}
+            Lavadoras.Est.EN_MARCHA -> item {
+                Nota("Acaba a las ${hora(estado, e.fin!!)} (quedan ${Lavadoras.duracion(e.faltan)})\n" +
+                    (if (e.quien == estado.yo) "Es la tuya" else "La ha puesto ${e.quien}") +
+                    (if (e.programa.isNotBlank()) " · ${e.programa}" else ""), Paleta.tinta)
+            }
+            else -> item {
+                Nota((if (e.quien == estado.yo) "Es tu ropa" else "Ropa de ${e.quien}") +
+                    " · acabó a las ${hora(estado, e.fin!!)}", Paleta.tinta)
+            }
+        }
+        if (estado.enviando) item { Nota("Guardando…", Paleta.oroClaro) }
+        if (estado.errorEnvio) item { Nota("No se ha podido guardar. Comprueba la conexión.", Paleta.granateClaro) }
+        if (e.estado != Lavadoras.Est.LIBRE) item {
+            Chip(
+                modifier = Modifier.fillMaxWidth(), colors = coloresChip, enabled = !estado.enviando,
+                onClick = { sacar(e.maquina.id) },
+                label = { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Ya ha acabado" else "Ya la he sacado") },
+            )
+        }
+        item { ListHeader { Text(if (e.estado == Lavadoras.Est.EN_MARCHA) "Corregir" else "Poner colada", color = Paleta.oro) } }
+        if (estado.yo == null) item { Nota("Primero elige tu nombre (en la pantalla principal).") }
+        for (p in e.maquina.programas) item {
+            Chip(
+                modifier = Modifier.fillMaxWidth(), enabled = !estado.enviando,
+                colors = if (e.estado == Lavadoras.Est.EN_MARCHA) ChipDefaults.secondaryChipColors() else coloresChip,
+                onClick = { poner(e.maquina.id, p) },
+                label = { Text(p.nombre) },
+                secondaryLabel = { Text(Lavadoras.duracion(p.minutos)) },
             )
         }
     }

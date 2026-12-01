@@ -221,3 +221,49 @@ i.m-evento { background: var(--granate); }
 .por-mes dd span { display: inline-block; margin: 0 14px 2px 0; }
 .por-mes dd b { color: var(--oro-tinta); font-variant-numeric: tabular-nums; }
 .por-mes .es-hoy { background: var(--oro-claro); border-radius: 6px; padding: 0 6px; }
+
+/* Lavadoras */
+.lavadora { --est: #3f8a55; background: var(--tarjeta); border: 1px solid var(--borde); border-left: 6px solid var(--est);
+  border-radius: 16px; box-shadow: var(--sombra); padding: 14px 16px; margin-bottom: 14px; scroll-margin: 16px; }
+.lavadora.est-en_marcha { --est: var(--granate); }
+.lavadora.est-terminada { --est: var(--oro); }
+.lavadora.est-ropa_dentro { --est: #c2410c; }
+.lavadora.destacada { outline: 2px solid var(--oro); outline-offset: 2px; }
+.lav-cab { display: flex; align-items: center; gap: 12px; }
+.lav-cab .ico { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #5d1420, #8a2433); box-shadow: inset 0 0 0 2px rgba(217, 181, 106, .55); }
+.lav-cab .ico svg { width: 24px; height: 24px; fill: none; stroke: #e7c983; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lav-cab h3 { margin: 0; font: 600 1.35rem var(--serif); color: var(--granate); }
+.pastilla { margin-left: auto; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  padding: 3px 10px; border-radius: 99px; color: #fff; background: var(--est); }
+.est-terminada .pastilla { color: #3d2c08; }
+.lav-grande { margin: 10px 0 2px; font: 600 1.6rem/1.15 var(--serif); color: var(--est); }
+.est-en_marcha .lav-grande { color: var(--tinta); }
+.lav-detalle { margin: 4px 0 0; color: var(--suave); font-size: .92rem; }
+.lav-detalle b { color: var(--tinta); font-weight: 600; }
+.lavadora.mia .lav-detalle b { color: var(--granate); }
+.barra { height: 8px; border-radius: 99px; background: var(--borde); overflow: hidden; margin: 8px 0 4px; }
+.barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--oro), var(--granate)); transition: width .4s; }
+.lavadora .botones { margin-top: 10px; }
+.lavadora .instalar { margin: 0; }
+.instalar.primario { background: var(--granate-boton, #7b1e2b); border-color: var(--granate-boton, #7b1e2b); color: #fff; }
+.instalar:disabled { opacity: .6; cursor: default; }
+.lav-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.lav-form .suave { margin: 0 0 6px; }
+.programas { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.programas button { padding: 9px 10px; border-radius: 12px; border: 1px solid var(--borde); background: var(--papel); color: var(--tinta);
+  font: inherit; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.2; }
+.programas button small { display: block; font-weight: 400; font-size: .78rem; color: var(--suave); }
+.programas button[aria-pressed=true] { background: var(--granate-boton, #7b1e2b); border-color: var(--granate-boton, #7b1e2b); color: #fff; }
+.programas button[aria-pressed=true] small { color: #f3dede; }
+.minutos { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--suave); }
+.minutos input { width: 96px; font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--tinta); }
+.lav-acaba { margin: 10px 0 0; color: var(--suave); }
+.lav-acaba b { color: var(--tinta); }
+.lav-agenda li { --c: #3f8a55; }
+.lav-agenda li.est-en_marcha { --c: var(--granate); }
+.lav-agenda li.est-terminada { --c: var(--oro); }
+.lav-agenda li.est-ropa_dentro { --c: #c2410c; }
+.resumen-lav { --lit: #3f8a55; }
+.resumen-lav[data-alerta=si] { --lit: #c2410c; }
+.resumen-lav[data-alerta=ocupadas] { --lit: var(--granate); }

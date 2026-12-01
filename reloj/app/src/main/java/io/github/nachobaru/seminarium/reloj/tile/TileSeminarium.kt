@@ -19,6 +19,8 @@ import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import io.github.nachobaru.seminarium.reloj.aviso.AvisoColada
+import io.github.nachobaru.seminarium.reloj.datos.Lavadoras
 import io.github.nachobaru.seminarium.reloj.datos.Repositorio
 import io.github.nachobaru.seminarium.reloj.datos.Tareas
 import io.github.nachobaru.seminarium.reloj.ui.MainActivity
@@ -58,6 +60,7 @@ class TileSeminarium : TileService() {
             val repo = Repositorio(this@TileSeminarium, espera = 6_000)
             val hoy = LocalDate.now()
             val tareasAsync = async { repo.tareas().first }
+            val lavAsync = async { runCatching { repo.lavadoras() }.getOrNull() }
             val semana = runCatching { repo.liturgia(hoy) }.getOrNull()
             val tareas = runCatching { tareasAsync.await() }.getOrNull()
             val dia = semana?.hoja?.dias?.firstOrNull { it.fecha == hoy }
@@ -73,10 +76,15 @@ class TileSeminarium : TileService() {
                 tarea != null -> tarea
                 else -> "Sin datos de tareas"
             }
-            val disenho = disenho(requestParams.deviceConfiguration, dia?.celebracion, dia?.color.orEmpty(), textoTarea, hoy)
+            val lav = lavAsync.await()
+            AvisoColada.programar(this@TileSeminarium, lav, repo.yo)
+            val todas = lav?.todas()
+            val disenho = disenho(requestParams.deviceConfiguration, dia?.celebracion, dia?.color.orEmpty(), textoTarea, hoy,
+                todas?.let { textoLavadoras(it, repo.yo, lav!!.desfaseMs) })
             TileBuilders.Tile.Builder()
                 .setResourcesVersion(RECURSOS)
-                .setFreshnessIntervalMillis(30 * 60 * 1000L)
+                // Con alguna lavadora en marcha se refresca más a menudo
+                .setFreshnessIntervalMillis((if (todas.orEmpty().any { it.estado != Lavadoras.Est.LIBRE }) 10 else 30) * 60 * 1000L)
                 .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(disenho))
                 .build()
         }
@@ -92,7 +100,18 @@ class TileSeminarium : TileService() {
     private fun texto(t: String, tipo: Int, color: Int, lineas: Int = 1) =
         Text.Builder(this, t).setTypography(tipo).setColor(argb(color)).setMaxLines(lineas).build()
 
-    private fun disenho(dp: DeviceParameters, celebracion: String?, color: String, tarea: String, hoy: LocalDate): LayoutElementBuilders.LayoutElement {
+    /** Una línea: tu colada si tienes una puesta; si no, cuántas lavadoras hay libres. */
+    private fun textoLavadoras(todas: List<Lavadoras.Estado>, yo: String?, desfase: Long): String {
+        val mia = todas.firstOrNull { it.estado != Lavadoras.Est.LIBRE && it.quien == yo }
+        if (mia != null) return if (mia.estado == Lavadoras.Est.EN_MARCHA)
+            "Tu colada: " + mia.fin!!.minusMillis(desfase).atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        else "Tu colada ha terminado"
+        val libres = todas.count { it.estado == Lavadoras.Est.LIBRE }
+        return "Lavadoras: " + when (libres) { 0 -> "ninguna libre"; todas.size -> "libres"; else -> "$libres libre" + if (libres > 1) "s" else "" }
+    }
+
+    private fun disenho(dp: DeviceParameters, celebracion: String?, color: String, tarea: String, hoy: LocalDate, lavadoras: String?): LayoutElementBuilders.LayoutElement {
         val abrir = ModifiersBuilders.Clickable.Builder()
             .setId("abrir")
             .setOnClick(
@@ -112,7 +131,8 @@ class TileSeminarium : TileService() {
         if (color.isNotBlank()) columna.addContent(espacio(2f)).addContent(texto("● $color", Typography.TYPOGRAPHY_CAPTION2, colorLiturgico(color)))
         columna.addContent(espacio(8f))
             .addContent(texto("Tu tarea", Typography.TYPOGRAPHY_CAPTION2, SUAVE))
-            .addContent(texto(tarea, Typography.TYPOGRAPHY_BODY2, ORO_CLARO, 2))
+            .addContent(texto(tarea, Typography.TYPOGRAPHY_BODY2, ORO_CLARO, if (lavadoras != null) 1 else 2))
+        if (lavadoras != null) columna.addContent(espacio(4f)).addContent(texto(lavadoras, Typography.TYPOGRAPHY_CAPTION2, SUAVE))
         return PrimaryLayout.Builder(dp)
             .setResponsiveContentInsetEnabled(true)
             .setPrimaryLabelTextContent(texto("Seminarium", Typography.TYPOGRAPHY_CAPTION1, ORO))
