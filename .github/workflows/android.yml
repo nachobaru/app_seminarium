@@ -1,0 +1,79 @@
+name: App para Android
+
+# Compila la app de Seminarium para móviles Android y deja el APK siempre en el mismo enlace:
+# https://github.com/nachobaru/app_seminarium/releases/download/android/seminarium.apk
+# (la guía de instalación para los compañeros está en android.html).
+on:
+  push:
+    paths:
+      - "movil/**"
+      - "reloj/app/src/main/java/io/github/nachobaru/seminarium/reloj/datos/**"
+      - "tareas-datos.js"
+      - "cumpleanos-datos.js"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Pruebas
+        run: gradle -p movil :app:testDebugUnitTest
+      # La firma vive en el secreto FIRMA_ANDROID (el .jks en base64), nunca en el repositorio: con ella se
+      # instala cada versión encima de la anterior sin perder datos. En main es obligatoria.
+      - name: Preparar la firma
+        env:
+          FIRMA_ANDROID: ${{ secrets.FIRMA_ANDROID }}
+        run: |
+          if [ -n "$FIRMA_ANDROID" ]; then
+            echo "$FIRMA_ANDROID" | base64 -d > "$RUNNER_TEMP/firma.jks"
+            echo "FIRMA_ANDROID_JKS=$RUNNER_TEMP/firma.jks" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::Falta el secreto FIRMA_ANDROID (Settings → Secrets and variables → Actions). Ver movil/README.md."
+            exit 1
+          else
+            echo "::notice::Sin el secreto FIRMA_ANDROID: se firma con una llave de prueba (este APK no se instala encima del bueno)."
+          fi
+      - name: Compilar el APK
+        env:
+          NUMERO_VERSION: ${{ github.run_number }}
+        run: |
+          gradle -p movil :app:assembleRelease
+          cp movil/app/build/outputs/apk/release/app-release.apk seminarium.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seminarium-android
+          path: seminarium.apk
+      # Solo desde main. Siempre en la misma versión «android» para que el enlace de descarga no cambie.
+      - name: Mover la etiqueta «android» a este commit
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git tag -f android
+          git push -f origin refs/tags/android
+      - name: Publicar en Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android
+          name: Seminarium para Android · versión 1.${{ github.run_number }}
+          make_latest: false
+          files: seminarium.apk
+          body: |
+            App de Seminarium para móviles Android: la web de siempre, con widget de pantalla de inicio y avisos (tu tarea el domingo, cumpleaños y cuando acaba tu colada).
+            Cómo instalarla: https://nachobaru.github.io/app_seminarium/android.html
+            Versión 1.${{ github.run_number }}.

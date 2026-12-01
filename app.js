@@ -641,5 +641,12 @@ let aviso = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; $("instalar").hidden = false; });
 $("instalar").addEventListener("click", async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $("instalar").hidden = true; });
 addEventListener("appinstalled", () => { $("instalar").hidden = true; $("instalar-texto").textContent = "Ya está instalada en este dispositivo."; });
-if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
+/* Dentro de la app de Android (movil/): sus avisos se encienden y apagan en los ajustes del móvil. */
+const appAndroid = window.SeminariumAndroid;
+if (appAndroid) {
+  $("instalar-texto").textContent = "Estás usando la app de Android: Seminarium se actualiza sola. Para el widget, mantén pulsada la pantalla de inicio y busca Seminarium en «Widgets».";
+  $("avisos-app").hidden = false;
+  $("avisos-app").addEventListener("click", () => appAndroid.abrirAvisos());
+} else if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
 else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) $("instalar-texto").textContent = "En iPhone o iPad: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».";
+if (!appAndroid && /android/i.test(navigator.userAgent)) $("instalar-android").hidden = false;

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Claro: la web también sale en claro (salvo que se elija oscuro en su botón). -->
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/granate</item>
+        <item name="android:colorPrimaryDark">@color/granate</item>
+        <item name="android:colorAccent">@color/granate</item>
+        <item name="android:statusBarColor">@color/granate_oscuro</item>
+        <item name="android:windowBackground">@color/crema</item>
+    </style>
+</resources>
