@@ -436,20 +436,38 @@ function htmlLavadorasHoy(f) {
     + lavTodas().map((e) => `<li class="est-${e.estado}">${lineaLav(e)}</li>`).join("") + "</ul></a>";
 }
 
+/* Anillo de progreso con el tambor dentro (gira mientras lava). */
+function anilloLav(e) {
+  const r = 27, c = 2 * Math.PI * r, p = e.estado === "libre" ? 0 : e.progreso ?? 1;
+  return `<div class="anillo" role="img" aria-label="${e.estado === "en_marcha" ? `${Math.round(p * 100)} % del lavado` : esc(TEXTO_EST[e.estado])}">`
+    + `<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="fondo" cx="32" cy="32" r="${r}"/>`
+    + `<circle class="avance" cx="32" cy="32" r="${r}" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - p)).toFixed(2)}"/>`
+    + `<g class="tambor"><circle class="puerta" cx="32" cy="32" r="16"/><circle class="cristal" cx="32" cy="32" r="11"/>`
+    + `<path class="agua" d="M21.3 33.5c2.4-1.6 4.6 1.6 7.1 0s4.7 1.6 7.2 0 4.6 1.6 7.1 0A10.9 10.9 0 0 1 21.3 33.5z"/>`
+    + `<path class="brillo" d="M25.5 27.5a8 8 0 0 1 4.5-4"/></g></svg></div>`;
+}
+
+let lavAbierta = null;   // máquina elegida: debajo de las tarjetas sale su ficha con los botones
+/* Tarjeta compacta (dos por fila). Al tocarla se abre su ficha debajo. */
 function htmlLavadora(e) {
   const m = e.maquina, id = esc(m.id), q = esc(e.quien), mia = e.quien && e.quien === yo();
-  let h = `<article class="lavadora est-${e.estado}${mia ? " mia" : ""}" id="lav-${id}">`
-    + `<div class="lav-cab"><div class="ico">${icono(m.tipo === "secadora" ? "secadora" : "lavadora")}</div><h3>${esc(m.nombre)}</h3>`
-    + `<span class="pastilla">${TEXTO_EST[e.estado]}</span></div>`;
-  const prog = e.programa ? ` · ${esc(e.programa)}` : "";
-  if (e.estado === "libre") h += `<p class="lav-grande">Libre</p>`;
+  const grande = { libre: "Libre", en_marcha: `Acaba ${horaDe(e.fin)}`, terminada: "Terminada", ropa_dentro: "Ropa dentro" }[e.estado];
+  const corto = e.estado === "libre" ? "Toca para poner" : e.estado === "en_marcha" ? `${mia ? "Tuya" : q} · ${Lavadoras.duracion(e.faltan)}`
+    : `${mia ? "Tu ropa" : q}${e.desde ? ` · hace ${Lavadoras.duracion(e.desde)}` : ""}`;
+  return `<button type="button" class="lavadora est-${e.estado}${mia ? " mia" : ""}" id="lav-${id}" data-maquina="${id}" aria-pressed="${lavAbierta === m.id}">`
+    + `${anilloLav(e)}<span class="lav-nombre">${esc(m.nombre)}</span><span class="pastilla">${TEXTO_EST[e.estado]}</span>`
+    + `<span class="lav-grande">${grande}</span><span class="lav-corto">${corto}</span></button>`;
+}
+
+/* La ficha de la máquina elegida: quién, hasta cuándo, botones o el formulario para ponerla. */
+function htmlFichaLav(e) {
+  const m = e.maquina, id = esc(m.id), q = esc(e.quien), mia = e.quien && e.quien === yo();
+  let h = `<section class="lav-ficha est-${e.estado}" aria-label="${esc(m.nombre)}"><h3>${esc(m.nombre)}</h3>`;
+  if (e.estado === "libre") h += '<p class="lav-detalle">Libre ahora mismo.</p>';
   else if (e.estado === "en_marcha") {
-    h += `<p class="lav-grande">Acaba a las ${horaDe(e.fin)}</p><div class="barra" role="progressbar" aria-valuenow="${Math.round(e.progreso * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(e.progreso * 100).toFixed(1)}%"></i></div>`
-      + `<p class="lav-detalle">${mia ? "<b>Es la tuya</b>" : `La ha puesto <b>${q}</b>`}${prog} · quedan ${Lavadoras.duracion(e.faltan)}</p>`;
+    h += `<p class="lav-detalle">${mia ? "<b>Es la tuya</b>" : `La ha puesto <b>${q}</b>`} · acaba a las <b>${horaDe(e.fin)}</b>, quedan ${Lavadoras.duracion(e.faltan)}</p>`;
   } else {
-    h += `<p class="lav-grande">${e.estado === "terminada" ? "Ha terminado" : "Ropa dentro"}</p>`
-      + `<p class="lav-detalle">${mia ? "<b>Es tu ropa</b>" : `Ropa de <b>${q}</b>`}${prog} · acabó a las ${horaDe(e.fin)}`
-      + `${e.desde ? `, hace ${Lavadoras.duracion(e.desde)}` : ""}</p>`;
+    h += `<p class="lav-detalle">${mia ? "<b>Es tu ropa</b>" : `Ropa de <b>${q}</b>`} · acabó a las ${horaDe(e.fin)}${e.desde ? `, hace ${Lavadoras.duracion(e.desde)}` : ""}</p>`;
   }
   if (lavForm && lavForm.id === m.id) h += htmlFormLav();
   else {
@@ -461,7 +479,7 @@ function htmlLavadora(e) {
     else if (!ajena) b.push(`<button type="button" class="instalar" data-poner="${id}">Corregir</button>`);
     h += `<div class="botones">${b.join("")}</div>`;
   }
-  return h + "</article>";
+  return h + "</section>";
 }
 
 // La duración la pone cada uno (horas y minutos, la que marque la lavadora); se recuerda la última que usó.
@@ -499,7 +517,8 @@ function pintarLavadoras() {
     cargarLavadoras().then(() => { if (lav.hoja) pintarLavadoras(); else caja.innerHTML = '<p class="vacio">No se ha podido cargar. Comprueba la conexión y vuelve a intentarlo.</p>'; });
     return;
   }
-  let h = lavTodas().map(htmlLavadora).join("");
+  const todas = lavTodas(), elegida = todas.find((e) => e.maquina.id === lavAbierta);
+  let h = `<div class="lav-rejilla">${todas.map(htmlLavadora).join("")}</div>` + (elegida ? htmlFichaLav(elegida) : "");
   if (lavAviso) h = `<p class="origen borrador">${esc(lavAviso)}</p>` + h;
   if (lav.sinConexion) h += '<p class="origen">Sin conexión: es lo último que se vio, puede no estar al día.</p>';
   h += '<p class="origen">Apúntate al poner la colada y pulsa «Ya la he sacado» al recogerla. Si te olvidas, a los '
@@ -511,14 +530,21 @@ function pintarLavadoras() {
 $("lavadoras").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (!b || lavEnviando) return;
+  if (b.dataset.maquina) {   // tarjeta: abre o cierra su ficha
+    const id = b.dataset.maquina;
+    lavForm = null; lavAviso = "";
+    lavAbierta = lavAbierta === id ? null : id;
+    pintarLavadoras();
+    return;
+  }
   const todas = lavTodas();
   const ajena = (mid) => { const e = todas.find((x) => x.maquina.id === mid); return e && e.estado === "en_marcha" && e.quien !== yo(); };
   if ((b.dataset.poner && ajena(b.dataset.poner)) || (b.dataset.sacar && ajena(b.dataset.sacar))) return;
   if (b.dataset.poner) {
     const m = LD.maquinas.find((x) => x.id === b.dataset.poner);
-    lavForm = nuevoFormLav(m.id); lavAviso = "";
+    lavForm = nuevoFormLav(m.id); lavAbierta = m.id; lavAviso = "";
     pintarLavadoras();
-    $("lav-" + m.id).scrollIntoView({ block: "nearest", behavior: "smooth" });
+    document.querySelector(".lav-ficha").scrollIntoView({ block: "nearest", behavior: "smooth" });
   } else if (b.dataset.sacar) {
     const e = todas.find((x) => x.maquina.id === b.dataset.sacar);
     if (e.estado === "en_marcha" && !confirm(`Aún le quedan ${Lavadoras.duracion(e.faltan)}. ¿Seguro que ya no está en marcha?`)) return;
@@ -563,10 +589,11 @@ async function abrirLavadora(id) {
   if (!m || !LD.script_url) return;
   await cargarLavadoras();
   const e = lavTodas().find((x) => x.maquina.id === id);
+  lavAbierta = id;
   if (e && e.estado !== "en_marcha") lavForm = nuevoFormLav(id);
   pintarLavadoras();
-  const t = $("lav-" + id);
-  if (t) { t.classList.add("destacada"); t.scrollIntoView({ block: "center" }); }
+  const f = document.querySelector(".lav-ficha");
+  if (f) f.scrollIntoView({ block: "nearest" });
 }
 
 /* ---------- ajustes ---------- */
@@ -603,7 +630,7 @@ function ir() {
   if (v === "cumpleanos") pintarCumpleanos();
   if (v === "ajustes") pintarAjustes();
   window.scrollTo(0, 0);
-  if (v === "lavadoras") { lavForm = null; lavAviso = ""; if (arg) abrirLavadora(decodeURIComponent(arg)); else { pintarLavadoras(); cargarLavadoras().then(pintarLavadoras); } }
+  if (v === "lavadoras") { lavForm = null; lavAbierta = null; lavAviso = ""; if (arg) abrirLavadora(decodeURIComponent(arg)); else { pintarLavadoras(); cargarLavadoras().then(pintarLavadoras); } }
 }
 addEventListener("hashchange", ir);
 ir();
