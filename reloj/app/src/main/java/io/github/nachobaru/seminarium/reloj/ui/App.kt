@@ -449,6 +449,11 @@ private fun UnaLavadora(estado: Estado, poner: (String, Lavadoras.Programa) -> U
         }
         if (estado.enviando) item { Nota("Guardando…", Paleta.oroClaro) }
         if (estado.errorEnvio) item { Nota("No se ha podido guardar. Comprueba la conexión.", Paleta.granateClaro) }
+        // En marcha, solo quien la ha puesto puede decir que ya ha acabado o corregirla.
+        if (e.estado == Lavadoras.Est.EN_MARCHA && e.quien != estado.yo) {
+            item { Nota("Solo ${e.quien} puede marcarla como acabada o corregirla.") }
+            return@Pantalla
+        }
         if (e.estado != Lavadoras.Est.LIBRE) item {
             Chip(
                 modifier = Modifier.fillMaxWidth(), colors = coloresChip, enabled = !estado.enviando,

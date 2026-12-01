@@ -453,10 +453,12 @@ function htmlLavadora(e) {
   }
   if (lavForm && lavForm.id === m.id) h += htmlFormLav();
   else {
-    const b = [];
-    if (e.estado !== "libre") b.push(`<button type="button" class="instalar" data-sacar="${id}">${e.estado === "en_marcha" ? "Ya ha acabado" : "Ya la he sacado"}</button>`);
+    // En marcha, solo quien la ha puesto puede decir que ya ha acabado o corregirla.
+    const b = [], ajena = e.estado === "en_marcha" && !mia;
+    if (ajena) b.push(`<p class="suave lav-ajena">Solo ${q} puede marcarla como acabada o corregirla.</p>`);
+    else if (e.estado !== "libre") b.push(`<button type="button" class="instalar" data-sacar="${id}">${e.estado === "en_marcha" ? "Ya ha acabado" : "Ya la he sacado"}</button>`);
     if (e.estado !== "en_marcha") b.push(`<button type="button" class="instalar primario" data-poner="${id}">Poner colada</button>`);
-    else b.push(`<button type="button" class="instalar" data-poner="${id}">Corregir</button>`);
+    else if (!ajena) b.push(`<button type="button" class="instalar" data-poner="${id}">Corregir</button>`);
     h += `<div class="botones">${b.join("")}</div>`;
   }
   return h + "</article>";
@@ -510,6 +512,8 @@ $("lavadoras").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (!b || lavEnviando) return;
   const todas = lavTodas();
+  const ajena = (mid) => { const e = todas.find((x) => x.maquina.id === mid); return e && e.estado === "en_marcha" && e.quien !== yo(); };
+  if ((b.dataset.poner && ajena(b.dataset.poner)) || (b.dataset.sacar && ajena(b.dataset.sacar))) return;
   if (b.dataset.poner) {
     const m = LD.maquinas.find((x) => x.id === b.dataset.poner);
     lavForm = nuevoFormLav(m.id); lavAviso = "";
@@ -524,8 +528,7 @@ $("lavadoras").addEventListener("click", (ev) => {
     const m = LD.maquinas.find((x) => x.id === lavForm.id), min = minutosForm();
     if (!yo()) { lavAviso = "Elige tu nombre para que se sepa de quién es la ropa."; pintarLavadoras(); return; }
     if (!(min >= 1 && min <= 600)) { lavAviso = "Pon cuánto dura el programa."; pintarLavadoras(); return; }
-    const e = todas.find((x) => x.maquina.id === m.id);
-    if (e.estado === "en_marcha" && e.quien !== yo() && !confirm(`Está apuntada a ${e.quien}. ¿Seguro que la cambias?`)) return;
+    if (ajena(m.id)) { lavForm = null; lavAviso = "Ya la ha puesto otro mientras tanto: solo quien la puso puede corregirla."; pintarLavadoras(); return; }
     escribir(CLAVE_LAV_DURACION, min);
     enviarLav({ accion: "poner", maquina: m.id, quien: yo(), programa: "", minutos: min });
   }
