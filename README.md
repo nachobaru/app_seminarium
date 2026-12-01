@@ -11,6 +11,7 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
   avisos, y una sección de **Cumpleaños** de la comunidad que cada uno puede añadir a su calendario
   (Google Calendar, iPhone, Outlook) con la suscripción `cumpleanos.ics`. Lo de cada día sale también en la portada y en «Hoy».
 - **Reloj** (`reloj/`): app para relojes Wear OS con tu tarea, las oraciones del día y un tile. Ver `reloj/README.md`.
+- **Android** (`movil/`): la web dentro de una app, con widget y avisos (tarea, cumpleaños, colada). Guía para instalarla: `android.html`. Ver `movil/README.md`.
 - **Lavadoras**: quién ha puesto cada lavadora y a qué hora acaba, igual para todos al momento.
   Se apunta uno poniendo cuánto dura, en horas y minutos (el nombre es el elegido en Tareas), y pulsa «Ya la he sacado» al recoger; si nadie lo
   pulsa, a los 15 minutos de acabar sale «Ropa dentro». Cada máquina lleva pegado un QR que abre directamente su

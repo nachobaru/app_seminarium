@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7b1e2b">
+<script>try { const t = localStorage.getItem("seminarium.tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}</script>
+<meta name="description" content="Cómo instalar Seminarium en un móvil Android.">
+<title>Seminarium para Android</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .pasos { margin: 0; padding-left: 1.4em; }
+  .pasos li { margin: 0 0 12px; }
+  .pasos li b { color: var(--granate); }
+  .descargar { display: inline-block; margin: 6px 0 4px; text-decoration: none; text-align: center; }
+  .nota { font-size: .9rem; }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a href="./" class="logo-enlace" aria-label="Ir a Seminarium"><img class="logo" src="icono-192.png" alt="" width="44" height="44"></a>
+  <div class="marca"><h1><a href="./">Seminarium</a></h1><p>Seminario Metropolitano de Oviedo</p></div>
+</div></header>
+
+<main>
+  <h2 class="titulo-vista">La app para Android</h2>
+
+  <div class="panel">
+    <h3>Qué es</h3>
+    <p>Es Seminarium de siempre, pero como app: se abre desde su icono, se actualiza sola cuando cambia la web y además
+      trae un <b>widget</b> para la pantalla de inicio (la celebración y el color de hoy, tu tarea y las lavadoras) y
+      <b>avisos</b>: tu tarea el domingo por la tarde, los cumpleaños del día y cuando acaba tu colada.</p>
+    <a class="instalar primario descargar" href="https://github.com/nachobaru/app_seminarium/releases/download/android/seminarium.apk">Descargar Seminarium (APK)</a>
+    <p class="suave">Para Android 8 o posterior. Si tienes iPhone, sigue usando la web: en Safari, Compartir → «Añadir a pantalla de inicio».</p>
+  </div>
+
+  <div class="panel">
+    <h3>Instalarla, paso a paso</h3>
+    <p class="suave">Como no está en Google Play, el móvil pregunta un par de cosas. Los nombres de los botones cambian
+      un poco según la marca del móvil.</p>
+    <ol class="pasos">
+      <li>Pulsa <b>Descargar Seminarium</b> (arriba). Si el navegador avisa de que el archivo «puede ser dañino», pulsa
+        <b>Descargar de todas formas</b>.</li>
+      <li>Cuando termine, toca la notificación de descarga (o búscalo en la app <i>Archivos</i> → <i>Descargas</i>):
+        <b>seminarium.apk</b>.</li>
+      <li>La primera vez sale «Por seguridad, tu teléfono no puede instalar aplicaciones desconocidas de esta fuente».
+        Pulsa <b>Ajustes</b>, activa <b>Permitir de esta fuente</b> y vuelve atrás.</li>
+      <li>Pulsa <b>Instalar</b>. Si aparece Play Protect diciendo que no conoce la app, pulsa <b>Más detalles</b> →
+        <b>Instalar de todas formas</b> (no hace falta «enviar para analizar»).</li>
+      <li>Abre <b>Seminarium</b> y acepta los <b>avisos</b> cuando te los pida. Entra en <b>Tareas</b> y elige tu
+        nombre: así el widget y los avisos saben cuál es tu tarea y tu colada.</li>
+      <li>Para el <b>widget</b>: mantén pulsado un hueco de la pantalla de inicio → <b>Widgets</b> → busca
+        <b>Seminarium</b> y arrástralo.</li>
+    </ol>
+    <p class="nota">Ya puedes quitar el permiso de «instalar apps desconocidas» al navegador si quieres; para actualizar
+      la app no suele hacer falta, porque la web cambia sola. Si algún día hay una versión nueva de la app (por ejemplo,
+      un widget distinto), se descarga del mismo botón y se instala encima, sin perder nada.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Los avisos</h3>
+    <p>Cada aviso se puede apagar por separado: en la app, <b>Ajustes</b> (la rueda) → <b>Avisos del móvil</b>.
+      El de la tarea y el de los cumpleaños pueden llegar unos minutos después de la hora; el de la colada, solo si la
+      has puesto tú con tu nombre.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Si ya usabas la web</h3>
+    <p>La app guarda sus datos aparte del navegador. Tareas, Calendario, Lavadoras y la hoja de Liturgia publicada no
+      se pierden (vienen de internet). Pero lo que estaba guardado <b>solo en el navegador</b> no pasa solo a la app:</p>
+    <ul class="pasos">
+      <li><b>Trayectos</b>: si lo tienes conectado a tu hoja de Google, en el navegador abre Trayectos → Ajustes →
+        «Usar en otro dispositivo», y comparte ese enlace con <b>Seminarium</b> (en el menú «Compartir» de Android).
+        Si no lo tenías conectado, conéctalo primero en el navegador o guarda el Excel antes de cambiar.</li>
+      <li><b>Liturgia</b> (solo el encargado): los cambios de una semana que aún no hayas publicado se quedan en el
+        navegador. Publícalos antes de pasarte a la app. Para imprimir la hoja, mejor desde el ordenador.</li>
+    </ul>
+    <p class="suave">Puedes seguir usando la web en el navegador a la vez; simplemente son dos sitios distintos.</p>
+  </div>
+
+  <p class="suave"><a href="./">← Volver a Seminarium</a></p>
+</main>
+<script src="tema.js"></script>
+</body>
+</html>
