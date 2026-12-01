@@ -7,7 +7,7 @@
    El id va en el QR pegado en la máquina (…/app_seminarium/#lavadora/ID): si lo cambias, hay que reimprimirlo. */
 const LAVADORAS_DATOS = {
   // URL de la «Aplicación web» del script (acaba en /exec). Vacía: el módulo explica que falta montarlo.
-  script_url: "",
+  script_url: "https://script.google.com/macros/s/AKfycbwNJvvr04b1qAAPM4jDNHJelARS9OvQX97KXW2fieEWatWWY23DdZnc9DBumGvMCIv0Xg/exec",
 
   // Cuando acaba un programa sale «Terminada». Si pasados estos minutos nadie ha dicho «Ya la he sacado»,
   // sale «Ropa dentro» en rojo, para que el dueño se acuerde.
