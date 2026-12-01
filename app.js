@@ -498,7 +498,7 @@ function htmlFormLav() {
   const opciones = (valores, actual, txt) => valores.map((v) => `<option value="${v}"${v === actual ? " selected" : ""}>${txt(v)}</option>`).join("");
   h += '<p class="suave">¿Cuánto dura el programa?</p><div class="duracion">'
     + `<label><select id="lav-h" aria-label="Horas">${opciones([0, 1, 2, 3, 4, 5], lavForm.h, (v) => v)}</select> h</label>`
-    + `<label><select id="lav-m" aria-label="Minutos">${opciones(Array.from({ length: 12 }, (_, i) => i * 5), lavForm.m, (v) => String(v).padStart(2, "0"))}</select> min</label></div>`;
+    + `<label><select id="lav-m" aria-label="Minutos">${opciones(Array.from({ length: 60 }, (_, i) => i), lavForm.m, (v) => String(v).padStart(2, "0"))}</select> min</label></div>`;
   const min = minutosForm();
   h += `<p class="lav-acaba">${min >= 1 ? `Acabará a las <b>${horaDe(ahoraLav() + min * 60000)}</b>` : "Pon cuánto dura"}</p>`;
   return h + `<div class="botones"><button type="button" class="instalar primario" id="lav-empezar"${lavEnviando ? " disabled" : ""}>${lavEnviando ? "Guardando…" : "Empezar"}</button>`
