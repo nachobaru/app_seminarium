@@ -263,3 +263,4 @@ i.m-evento { background: var(--granate); }
 .resumen-lav { --lit: #3f8a55; }
 .resumen-lav[data-alerta=si] { --lit: #c2410c; }
 .resumen-lav[data-alerta=ocupadas] { --lit: var(--granate); }
+.lav-ajena { margin: 0; font-size: .82rem; }
