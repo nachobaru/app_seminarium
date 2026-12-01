@@ -30,6 +30,8 @@ Lee los mismos datos que la web, así que **no hay que mantener nada aparte**: `
    adb connect IP:PUERTO
    adb install -r ruta\a\seminarium-reloj.apk
    ```
+   Si dice **«more than one device/emulator»**, ADB ve el reloj dos veces: mira `adb devices` y elige uno con
+   `adb -s IP:PUERTO install -r ruta\a\seminarium-reloj.apk`.
 4. Abre **Seminarium** en el reloj y elige tu nombre. Para el tile: desliza desde la esfera hasta el final → «+» →
    Seminarium.
 
