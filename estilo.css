@@ -221,3 +221,82 @@ i.m-evento { background: var(--granate); }
 .por-mes dd span { display: inline-block; margin: 0 14px 2px 0; }
 .por-mes dd b { color: var(--oro-tinta); font-variant-numeric: tabular-nums; }
 .por-mes .es-hoy { background: var(--oro-claro); border-radius: 6px; padding: 0 6px; }
+
+/* Lavadoras: las máquinas lado a lado; la elegida abre su ficha debajo */
+.lav-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.lavadora { --est: #3f8a55; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  font: inherit; color: var(--tinta); background: color-mix(in srgb, var(--est) 6%, var(--tarjeta));
+  border: 1px solid var(--borde); border-top: 5px solid var(--est); border-radius: 16px; box-shadow: var(--sombra);
+  padding: 14px 10px 12px; cursor: pointer; transition: border-color .15s, transform .08s, box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+.lavadora:active { transform: scale(.98); }
+.lavadora:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.lavadora[aria-pressed=true] { border-color: var(--est); box-shadow: 0 0 0 2px var(--est), var(--sombra); }
+.lavadora.est-en_marcha { --est: var(--granate); }
+.lavadora.est-terminada { --est: var(--oro); }
+.lavadora.est-ropa_dentro { --est: #c2410c; }
+.lav-nombre { margin-top: 6px; font: 600 1.2rem/1.1 var(--serif); color: var(--granate); }
+.pastilla { display: inline-block; margin-top: 4px; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  padding: 2px 9px; border-radius: 99px; color: #fff; background: var(--est); }
+.est-terminada .pastilla { color: #3d2c08; }
+.lav-grande { margin-top: 8px; font: 600 1.35rem/1.1 var(--serif); color: var(--est); }
+.est-en_marcha .lav-grande { color: var(--tinta); }
+.lav-corto { max-width: 100%; color: var(--suave); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.lav-ficha { --est: #3f8a55; background: var(--tarjeta); border: 1px solid var(--borde); border-left: 6px solid var(--est);
+  border-radius: 16px; box-shadow: var(--sombra); padding: 14px 16px 16px; margin-bottom: 14px; scroll-margin: 16px; animation: aparecer .18s ease-out; }
+.lav-ficha.est-en_marcha { --est: var(--granate); }
+.lav-ficha.est-terminada { --est: var(--oro); }
+.lav-ficha.est-ropa_dentro { --est: #c2410c; }
+.lav-ficha h3 { margin: 0; font: 600 1.3rem var(--serif); color: var(--granate); }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .lav-ficha { animation: none; } }
+.lav-detalle { margin: 4px 0 0; color: var(--suave); font-size: .92rem; }
+.lav-detalle b { color: var(--tinta); font-weight: 600; }
+
+/* Anillo de progreso con el tambor */
+.anillo { flex: none; width: 64px; height: 64px; }
+.anillo svg { width: 100%; height: 100%; display: block; }
+.anillo .fondo { fill: none; stroke: var(--borde); stroke-width: 5; }
+.anillo .avance { fill: none; stroke: var(--est); stroke-width: 5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px;
+  transition: stroke-dashoffset .6s; }
+.est-en_marcha .anillo .avance { stroke: var(--oro); }
+.anillo .tambor { transform-origin: 32px 32px; }
+.anillo .puerta { fill: var(--tarjeta); stroke: var(--est); stroke-width: 2.2; }
+.anillo .cristal { fill: color-mix(in srgb, var(--est) 10%, var(--tarjeta)); stroke: color-mix(in srgb, var(--est) 45%, var(--tarjeta)); stroke-width: 1.2; }
+.anillo .agua { fill: color-mix(in srgb, var(--est) 40%, var(--tarjeta)); }
+.anillo .brillo { fill: none; stroke: color-mix(in srgb, var(--est) 55%, var(--tarjeta)); stroke-width: 1.6; stroke-linecap: round; }
+.est-libre .anillo .agua { opacity: 0; }
+.est-en_marcha .anillo .tambor { animation: girar 6s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .est-en_marcha .anillo .tambor { animation: none; } }
+
+.lav-ficha .botones { margin-top: 12px; }
+.lav-ficha .instalar { margin: 0; }
+.instalar.primario { background: var(--granate-boton, #7b1e2b); border-color: var(--granate-boton, #7b1e2b); color: #fff; }
+.instalar:disabled { opacity: .6; cursor: default; }
+.lav-ajena { margin: 0; font-size: .82rem; }
+.lav-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.lav-form .suave { margin: 0 0 8px; }
+
+/* Duración: dos desplegables con forma de reloj (1 h : 25 min) */
+.duracion { display: inline-flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px;
+  background: color-mix(in srgb, var(--oro) 14%, var(--tarjeta)); border: 1px solid color-mix(in srgb, var(--oro) 45%, var(--borde)); }
+.duracion label { position: relative; display: flex; align-items: baseline; gap: 4px; padding: 0 10px 0 0; color: var(--oro-tinta);
+  font-size: .85rem; font-weight: 600; }
+.duracion label + label::before { content: ":"; font: 600 1.6rem var(--serif); color: var(--oro); margin: 0 6px 0 -4px; }
+.duracion select { -webkit-appearance: none; appearance: none; cursor: pointer; font: 600 1.7rem/1 var(--serif); color: var(--granate);
+  text-align: center; text-align-last: center; min-width: 64px; padding: 8px 26px 8px 12px; border-radius: 12px; border: 1px solid transparent;
+  background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b48a3c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center / 11px 8px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, .08); transition: border-color .15s, box-shadow .15s; }
+.duracion select:hover { border-color: var(--oro); }
+.duracion select:focus-visible { outline: none; border-color: var(--oro); box-shadow: 0 0 0 3px color-mix(in srgb, var(--oro) 35%, transparent); }
+.lav-acaba { margin: 12px 0 0; color: var(--suave); }
+.lav-acaba b { color: var(--granate); font: 600 1.2rem var(--serif); }
+.lav-agenda li { --c: #3f8a55; }
+.lav-agenda li.est-en_marcha { --c: var(--granate); }
+.lav-agenda li.est-terminada { --c: var(--oro); }
+.lav-agenda li.est-ropa_dentro { --c: #c2410c; }
+.resumen-lav { --lit: #3f8a55; }
+.resumen-lav[data-alerta=si] { --lit: #c2410c; }
+.resumen-lav[data-alerta=ocupadas] { --lit: var(--granate); }
+.lav-ajena { margin: 0; font-size: .82rem; }

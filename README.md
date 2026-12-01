@@ -10,6 +10,11 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
 - **Calendario**: el calendario del ISET por meses (lectivo, festivos y vacaciones, exámenes, ejercicios) con sus
   avisos, y una sección de **Cumpleaños** de la comunidad que cada uno puede añadir a su calendario
   (Google Calendar, iPhone, Outlook) con la suscripción `cumpleanos.ics`. Lo de cada día sale también en la portada y en «Hoy».
+- **Reloj** (`reloj/`): app para relojes Wear OS con tu tarea, las oraciones del día y un tile. Ver `reloj/README.md`.
+- **Lavadoras**: quién ha puesto cada lavadora y a qué hora acaba, igual para todos al momento.
+  Se apunta uno poniendo cuánto dura, en horas y minutos (el nombre es el elegido en Tareas), y pulsa «Ya la he sacado» al recoger; si nadie lo
+  pulsa, a los 15 minutos de acabar sale «Ropa dentro». Cada máquina lleva pegado un QR que abre directamente su
+  ficha (`#lavadora/ID`). El resumen sale en la portada, en «Hoy» y en el reloj (que además avisa cuando acaba tu colada).
 - **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
   **publicado** el encargado de liturgia desde Liturgia → «Publicar». Si esa semana aún no está publicada,
   muestra el borrador calculado y lo avisa. Sin conexión, enseña lo último que se vio.
@@ -28,7 +33,11 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | `cumpleanos-datos.js` | **Cumpleaños**: solo nombre de pila (la web es pública). Tras editarlo: `node scripts/generar_ics.js` |
 | `calendario.js` | Cálculo del calendario y del `.ics` (se prueba con `node scripts/probar_calendario.js`) |
 | `cumpleanos.ics` | Calendario de cumpleaños para suscribirse; lo genera `scripts/generar_ics.js` |
-| `app.js` | Portada, «Hoy», ajustes e instalación |
+| `lavadoras-datos.js` | **Máquinas** y la URL del script (la duración de cada colada la pone quien la pone). Lo que se edita. |
+| `lavadoras.js` | Estado de cada máquina (se prueba con `node scripts/probar_lavadoras.js`) |
+| `scripts/lavadoras-script.gs` | Script de la hoja de Google donde se apunta quién ha puesto cada máquina. Cómo montarlo: al principio del fichero. |
+| `scripts/generar_qr_lavadoras.py` | Hoja con los QR de cada máquina para imprimir (`pip install segno reportlab`) |
+| `app.js` | Portada, «Hoy», Lavadoras, ajustes e instalación |
 | `sw.js` | Funcionamiento sin conexión, solo dentro de `/app_seminarium/`. Al cambiar ficheros, sube `VERSION`. |
 | `icono-*.png` | Escudo oficial del Seminario; se generan con `node scripts/generar_iconos.js` desde `scripts/escudo-seminario.png` |
 
@@ -41,3 +50,13 @@ viene `publicacion_url`, la hoja publicada en la hoja de Google (`?semana=AAAA-M
   navegador. **No cambiar las direcciones de las apps ni sus claves de `localStorage`**
   (`kilometraje.*` de Trayectos, `semiliturgy:*` de Liturgia): se perderían los datos guardados.
 - Seminarium solo usa claves `seminarium.v1.*`.
+
+## Liturgia y Trayectos dentro de la app instalada
+
+El `scope` del manifest es `/` (todo `nachobaru.github.io`), no `./`. Así, al abrir Liturgia
+(`/app_semiliturgy/`) o Trayectos (`/app_seminarytrips/`) desde Seminarium instalada, se quedan
+dentro de la misma ventana, sin la barra de dirección que el móvil pone al salir del ámbito de la app.
+El `id` fijo (`./`) mantiene la identidad de la app ya instalada. El service worker sigue limitado a
+`/app_seminarium/`; Liturgia y Trayectos no cambian de dirección ni de datos.
+En iPhone, el cambio de ámbito solo se aplica al volver a añadir la app a la pantalla de inicio;
+en Android, Chrome actualiza la app instalada sola (puede tardar uno o dos días tras abrirla).
