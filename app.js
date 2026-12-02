@@ -1,5 +1,5 @@
 "use strict";
-/* Seminarium: portada con los módulos, pantalla «Hoy» y ajustes. Sin dependencias. */
+/* Seminarium: pestañas «Hoy» (portada) y «Apps», pantallas de cada módulo y ajustes. Sin dependencias. */
 
 const CLAVE_AJUSTES = "seminarium.v1.ajustes";
 const CLAVE_HOY = "seminarium.v1.hoy";        // copia de la última hoja vista, para abrir sin conexión
@@ -32,11 +32,19 @@ const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const largo = (f) => { const d = new Date(f + "T12:00:00"); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 
-/* ---------- portada ---------- */
+/* ---------- pestaña «Hoy» (portada): saludo y tarjetas de hoy ---------- */
 function pintarInicio() {
   const h = new Date().getHours();
   const nombre = yo();   // el nombre elegido en Tareas, si lo hay
   $("saludo").innerHTML = `${h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"}${nombre ? `, ${esc(nombre)}` : ""}. Hoy es <b>${esc(largo(iso(new Date())))}</b>.`;
+  resumenHoy();
+  resumenTarea();
+  resumenCalendario();
+  resumenLavadoras();
+}
+
+/* ---------- pestaña «Apps»: un acceso por app ---------- */
+function pintarApps() {
   const ocultos = new Set(ajustes().ocultos);
   const caja = $("tarjetas"); caja.replaceChildren();
   for (const m of MODULOS) {
@@ -48,10 +56,7 @@ function pintarInicio() {
       + `<p>${esc(m.desc)}</p></div>${m.proximamente ? "" : '<span class="flecha" aria-hidden="true">›</span>'}`;
     caja.appendChild(t);
   }
-  resumenHoy();
-  resumenTarea();
-  resumenCalendario();
-  resumenLavadoras();
+  if (!caja.children.length) caja.innerHTML = '<p class="vacio">Has quitado todas las apps. Puedes volver a ponerlas en <a href="#ajustes">Ajustes</a>.</p>';
 }
 
 async function resumenHoy() {
@@ -604,7 +609,7 @@ function pintarAjustes() {
     const l = document.createElement("label"); l.className = "interruptor";
     l.innerHTML = `<span>${esc(m.nombre)}<small>${esc(m.desc)}</small></span>`;
     const c = document.createElement("input"); c.type = "checkbox"; c.checked = !a.ocultos.includes(m.id);
-    c.setAttribute("aria-label", `Mostrar ${m.nombre} en la portada`);
+    c.setAttribute("aria-label", `Mostrar ${m.nombre}`);
     c.addEventListener("change", () => {
       const ocultos = new Set(ajustes().ocultos);
       if (c.checked) ocultos.delete(m.id); else ocultos.add(m.id);
@@ -615,15 +620,27 @@ function pintarAjustes() {
 }
 
 /* ---------- navegación ---------- */
+/* Dos pestañas abajo: «Hoy» (#, la portada) y «Apps» (#apps). Las demás pantallas recuerdan desde cuál se entró,
+   para que «Volver» y la pestaña marcada lleven allí. */
+let pestana = "inicio";
 function ir() {
   let [v, arg] = location.hash.replace("#", "").split("/");
   v = v || "inicio";
   if (v === "lavadora") v = "lavadoras";   // #lavadora/ID: el QR de cada máquina
-  const vistas = ["inicio", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
+  const vistas = ["inicio", "apps", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
   if (!vistas.includes(v)) v = "inicio";
+  if (v === "inicio" || v === "apps") pestana = v;
   for (const n of vistas) $("v-" + n).hidden = n !== v;
+  for (const n of ["inicio", "apps"]) {
+    if (n === pestana) $("tab-" + n).setAttribute("aria-current", "page"); else $("tab-" + n).removeAttribute("aria-current");
+  }
+  for (const a of document.querySelectorAll(".volver")) {
+    a.href = pestana === "apps" ? "#apps" : "#";
+    a.querySelector("span").textContent = pestana === "apps" ? "Apps" : "Hoy";
+  }
   vigilarLavadoras(v === "lavadoras");
   if (v === "inicio") pintarInicio();
+  if (v === "apps") pintarApps();
   if (v === "hoy") { diaElegido = null; pintarHoy(); }
   if (v === "tareas") { tareasLunes = null; pintarTareas(); }
   if (v === "calendario") { calMes = null; calDia = null; pintarCalendario(); }
