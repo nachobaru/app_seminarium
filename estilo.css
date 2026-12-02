@@ -30,6 +30,7 @@
     --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* las tarjetas ocultas no dejan un hueco vacío */
 body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta);
   background: var(--papel); min-height: 100vh; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
@@ -51,7 +52,7 @@ header.top { background: linear-gradient(135deg, #5d1420, #7b1e2b); color: #fff;
 :root[data-tema-efectivo=oscuro] .btn-top .sol { display: none; }
 :root[data-tema-efectivo=oscuro] .btn-top .luna { display: block; }
 
-main { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(40px + env(safe-area-inset-bottom)); }
+main { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); }
 .saludo { margin: 0 0 12px; color: var(--suave); font-size: .95rem; }
 .saludo b { color: var(--tinta); font-weight: 600; }
 
@@ -300,3 +301,16 @@ i.m-evento { background: var(--granate); }
 .resumen-lav[data-alerta=si] { --lit: #c2410c; }
 .resumen-lav[data-alerta=ocupadas] { --lit: var(--granate); }
 .lav-ajena { margin: 0; font-size: .82rem; }
+
+/* Barra de pestañas fija abajo: «Hoy» y «Apps» */
+.barra { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 8px;
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); background: var(--tarjeta); border-top: 1px solid var(--borde);
+  box-shadow: 0 -4px 16px rgba(60, 40, 20, .06); }
+.barra a { flex: 1; max-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px;
+  border-radius: 14px; text-decoration: none; color: var(--suave); font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
+.barra svg { width: 46px; height: 26px; padding: 2px 11px; border-radius: 99px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; transition: background-color .15s; }
+.barra a[aria-current=page] { color: var(--granate); }
+.barra a[aria-current=page] svg { background: var(--oro-claro); stroke: var(--granate); }
+.barra a:active svg { transform: scale(.94); }
+.barra a:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
