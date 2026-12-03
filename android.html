@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7b1e2b">
-<script>try { const t = localStorage.getItem("seminarium.tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}</script>
+<script>try { const t = localStorage.getItem("seminarium.tema"); if (t) document.documentElement.dataset.tema = t;
+  const p = localStorage.getItem("seminarium.paleta"); if (p === "azul" || p === "verde") document.documentElement.dataset.paleta = p; } catch (e) {}</script>
 <meta name="description" content="Cómo instalar Seminarium en un móvil Android.">
 <title>Seminarium para Android</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">

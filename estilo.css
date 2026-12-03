@@ -11,7 +11,8 @@
 :root {
   color-scheme: light;
   --papel: #f7f2e8; --tarjeta: #fffdf9; --tinta: #2a2420; --suave: #7b6f64; --borde: #e7dccb;
-  --granate: #7b1e2b; --granate-2: #5d1420; --oro: #b48a3c; --oro-claro: #f3e7c8; --oro-tinta: #6b5116;
+  --granate: #7b1e2b; --granate-2: #5d1420; --oro: #b48a3c;
+  --granate-boton: #7b1e2b; --cab-a: #5d1420; --cab-b: #7b1e2b; --ico-b: #8a2433; --sombra-boton: rgba(93, 20, 32, .3); --oro-claro: #f3e7c8; --oro-tinta: #6b5116;
   --sombra: 0 1px 2px rgba(60, 40, 20, .06), 0 6px 18px rgba(60, 40, 20, .07);
   --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
@@ -36,7 +37,7 @@ body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, s
 a { color: inherit; }
 
 /* Cabecera */
-header.top { background: linear-gradient(135deg, #5d1420, #7b1e2b); color: #fff; border-bottom: 3px solid var(--oro);
+header.top { background: linear-gradient(135deg, var(--cab-a), var(--cab-b)); color: #fff; border-bottom: 3px solid var(--oro);
   padding-top: env(safe-area-inset-top); }
 .top-in { max-width: 720px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
 .logo { border-radius: 11px; flex: none; }
@@ -73,7 +74,7 @@ main { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(96px + env(safe
 a.tarjeta:hover { border-color: var(--oro); }
 a.tarjeta:active { transform: scale(.985); }
 .tarjeta .ico { flex: none; width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #5d1420, #8a2433); box-shadow: inset 0 0 0 2px rgba(217, 181, 106, .55); }
+  background: linear-gradient(135deg, var(--cab-a), var(--ico-b)); box-shadow: inset 0 0 0 2px rgba(217, 181, 106, .55); }
 .tarjeta .ico svg { width: 26px; height: 26px; fill: none; stroke: #e7c983; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tarjeta h2 { margin: 0; font: 600 1.35rem/1.15 var(--serif); color: var(--granate); }
 .tarjeta p { margin: 2px 0 0; font-size: .86rem; color: var(--suave); line-height: 1.35; }
@@ -89,7 +90,7 @@ a.tarjeta:active { transform: scale(.985); }
 /* Botón para volver a la portada desde cada módulo */
 .volver { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px;
   padding: 8px 16px 8px 10px; border-radius: 99px; text-decoration: none; font-weight: 600; font-size: .95rem;
-  color: #fff; background: var(--granate-boton, #7b1e2b); box-shadow: 0 2px 10px rgba(93, 20, 32, .3); }
+  color: #fff; background: var(--granate-boton); box-shadow: 0 2px 10px var(--sombra-boton); }
 .volver svg { width: 18px; height: 18px; fill: none; stroke: #e7c983; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .volver:active { transform: scale(.97); }
 .logo-enlace { display: block; flex: none; border-radius: 11px; }
@@ -111,7 +112,7 @@ a.tarjeta:active { transform: scale(.985); }
 .dias-semana button b { font: 600 1.25rem var(--serif); }
 .dias-semana button.es-hoy b { color: var(--granate); text-decoration: underline 2px var(--oro); text-underline-offset: 3px; }
 .dias-semana button[aria-selected=true] { background: var(--granate); border-color: var(--granate); color: #fff; }
-.dias-semana button[aria-selected=true] small { color: #f3dede; }
+.dias-semana button[aria-selected=true] small { color: rgba(255, 255, 255, .82); }
 .dias-semana button[aria-selected=true] b { color: #fff; }
 
 .dia { --lit: var(--borde); background: color-mix(in srgb, var(--lit) 12%, var(--tarjeta)); border: 1px solid var(--borde); border-top: 6px solid var(--lit);
@@ -144,7 +145,7 @@ a.tarjeta:active { transform: scale(.985); }
 .nav-semana small { color: var(--suave); font-size: .8rem; }
 .nav-semana button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--borde); background: var(--tarjeta);
   color: var(--granate); font-size: 1.4rem; line-height: 1; cursor: pointer; }
-.mi-tarea { background: linear-gradient(135deg, #5d1420, #7b1e2b); color: #fff; border-radius: 16px; padding: 14px 16px;
+.mi-tarea { background: linear-gradient(135deg, var(--cab-a), var(--cab-b)); color: #fff; border-radius: 16px; padding: 14px 16px;
   margin-bottom: 14px; box-shadow: var(--sombra); border-bottom: 3px solid var(--oro); }
 .mi-tarea small { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 .mi-tarea strong { display: block; font: 600 1.6rem/1.15 var(--serif); margin: 2px 0; }
@@ -273,7 +274,7 @@ i.m-evento { background: var(--granate); }
 
 .lav-ficha .botones { margin-top: 12px; }
 .lav-ficha .instalar { margin: 0; }
-.instalar.primario { background: var(--granate-boton, #7b1e2b); border-color: var(--granate-boton, #7b1e2b); color: #fff; }
+.instalar.primario { background: var(--granate-boton); border-color: var(--granate-boton); color: #fff; }
 .instalar:disabled { opacity: .6; cursor: default; }
 .lav-ajena { margin: 0; font-size: .82rem; }
 .lav-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
@@ -302,7 +303,7 @@ i.m-evento { background: var(--granate); }
 .resumen-lav[data-alerta=ocupadas] { --lit: var(--granate); }
 .lav-ajena { margin: 0; font-size: .82rem; }
 
-/* Barra de pestañas fija abajo: «Hoy» y «Apps» */
+/* Barra de pestañas fija abajo: «Hoy», «Apps» y «Ajustes» */
 .barra { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 8px;
   padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); background: var(--tarjeta); border-top: 1px solid var(--borde);
   box-shadow: 0 -4px 16px rgba(60, 40, 20, .06); }
@@ -314,3 +315,31 @@ i.m-evento { background: var(--granate); }
 .barra a[aria-current=page] svg { background: var(--oro-claro); stroke: var(--granate); }
 .barra a:active svg { transform: scale(.94); }
 .barra a:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
+
+/* ---------- Color de la app: Granate (por defecto), Azul o Verde, siempre con el oro ----------
+   Se elige en Ajustes y se guarda en «seminarium.paleta» (este dispositivo); Liturgia, Trayectos y la Academia lo leen
+   también. «--granate» es el color principal (títulos, botones): en cada tema vale su color. Partiendo del azul (#6577E6)
+   y el verde (#2F802B) de Nacho, apagados para que sean tan sobrios como el granate (misma saturación y luz, más o menos).
+   Los oscuros llevan más especificidad para ganar al claro. */
+:root[data-paleta=azul] { --granate: #324376; --granate-2: #202d55; --granate-boton: #324376; --cab-a: #202d55; --cab-b: #324376;
+  --ico-b: #41548b; --sombra-boton: rgba(32, 45, 85, .3); --arr-1: #4f66a8; --arr-2: #202d55; --arr-3: #121a33; }
+:root[data-paleta=verde] { --granate: #33663c; --granate-2: #214a28; --granate-boton: #33663c; --cab-a: #214a28; --cab-b: #33663c;
+  --ico-b: #427b4b; --sombra-boton: rgba(33, 74, 40, .3); --arr-1: #4d8957; --arr-2: #214a28; --arr-3: #112815; }
+@media (prefers-color-scheme: dark) {
+  :root[data-paleta=azul]:not([data-tema=claro]) { --granate: #6478b9; }
+  :root[data-paleta=verde]:not([data-tema=claro]) { --granate: #4d8957; }
+}
+:root[data-paleta=azul][data-tema=oscuro] { --granate: #6478b9; }
+:root[data-paleta=verde][data-tema=oscuro] { --granate: #4d8957; }
+
+/* Selector de color en Ajustes: tres muestras con el filete de oro */
+.paletas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.paleta { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 14px;
+  border: 1px solid var(--borde); background: var(--tarjeta); color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
+.paleta i { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--m-a), var(--m-b));
+  box-shadow: inset 0 0 0 3px rgba(217, 181, 106, .75); display: grid; place-items: center; }
+.paleta i svg { width: 22px; height: 22px; fill: none; stroke: #e7c983; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.paleta[aria-checked=true] { border-color: var(--oro); box-shadow: 0 0 0 2px var(--oro); }
+.paleta[aria-checked=true] i svg { opacity: 1; }
+.paleta:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.paleta-granate { --m-a: #5d1420; --m-b: #7b1e2b; } .paleta-azul { --m-a: #202d55; --m-b: #41548b; } .paleta-verde { --m-a: #214a28; --m-b: #427b4b; }

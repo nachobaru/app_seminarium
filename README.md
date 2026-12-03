@@ -3,10 +3,13 @@
 App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropolitano de Oviedo:
 <https://nachobaru.github.io/app_seminarium/>
 
-- **Dos pestañas** en una barra fija abajo: **Hoy** (la portada: liturgia del día, tu tarea, calendario y lavadoras)
-  y **Apps** (`#apps`), con un acceso por módulo: **Liturgia** (antes *Ordo*, repo `app_semiliturgy`), **Trayectos**
-  (antes *Semi Trips*, repo `app_seminarytrips`), Tareas, Calendario y Lavadoras. Cada uno puede ocultar en **Ajustes**
-  las apps que no use (desaparecen de «Apps» y su tarjeta de «Hoy»).
+- **Tres pestañas** en una barra fija abajo: **Hoy** (la portada: liturgia del día, tu tarea, calendario y lavadoras),
+  **Apps** (`#apps`), con un acceso por módulo: **Liturgia** (antes *Ordo*, repo `app_semiliturgy`), **Trayectos**
+  (antes *Semi Trips*, repo `app_seminarytrips`), Tareas, Calendario y Lavadoras; y **Ajustes** (`#ajustes`), donde
+  cada uno puede ocultar las apps que no use (desaparecen de «Apps» y su tarjeta de «Hoy») y elegir el color.
+- **Color**: Granate (el de siempre), Azul o Verde (sobrios, como el granate), siempre con el dorado. Se guarda en cada dispositivo
+  (`seminarium.paleta`, atributo `data-paleta` en `<html>`) y lo siguen también Liturgia, Trayectos y la Academia
+  (no ISET Academy, que va en su azul). Los colores están al final de `estilo.css`.
 - **Tareas**: los encargos de la semana y la cocina. Cada uno elige su nombre una vez (se guarda en el
   móvil) y ve su tarea en la portada; el domingo ya sale la de la semana siguiente.
 - **Calendario**: el calendario del ISET por meses (lectivo, festivos y vacaciones, exámenes, ejercicios) con sus
@@ -40,7 +43,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | `lavadoras.js` | Estado de cada máquina (se prueba con `node scripts/probar_lavadoras.js`) |
 | `scripts/lavadoras-script.gs` | Script de la hoja de Google donde se apunta quién ha puesto cada máquina. Cómo montarlo: al principio del fichero. |
 | `scripts/generar_qr_lavadoras.py` | Hoja con los QR de cada máquina para imprimir (`pip install segno reportlab`) |
-| `app.js` | Pestañas «Hoy» y «Apps», hoja del día, Lavadoras, ajustes e instalación |
+| `app.js` | Pestañas «Hoy», «Apps» y «Ajustes», hoja del día, Lavadoras e instalación |
 | `sw.js` | Funcionamiento sin conexión, solo dentro de `/app_seminarium/`. Al cambiar ficheros, sube `VERSION`. |
 | `icono-*.png` | Escudo oficial del Seminario; se generan con `node scripts/generar_iconos.js` desde `scripts/escudo-seminario.png` |
 
