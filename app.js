@@ -1,5 +1,5 @@
 "use strict";
-/* Seminarium: portada con los módulos, pantalla «Hoy» y ajustes. Sin dependencias. */
+/* Seminarium: pestañas «Hoy» (portada), «Apps» y «Ajustes», y las pantallas de cada módulo. Sin dependencias. */
 
 const CLAVE_AJUSTES = "seminarium.v1.ajustes";
 const CLAVE_HOY = "seminarium.v1.hoy";        // copia de la última hoja vista, para abrir sin conexión
@@ -20,6 +20,7 @@ const ICONOS = {
   lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
   calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   lavadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M8.6 14.6c1.2-.9 2.2.9 3.4 0s2.2.9 3.4 0"/>',
+  birrete: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
   secadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M10.5 12c-.6.8.6 1.4 0 2.2M13.5 12c-.6.8.6 1.4 0 2.2"/>',
 };
 const icono = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
@@ -32,11 +33,19 @@ const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const largo = (f) => { const d = new Date(f + "T12:00:00"); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 
-/* ---------- portada ---------- */
+/* ---------- pestaña «Hoy» (portada): saludo y tarjetas de hoy ---------- */
 function pintarInicio() {
   const h = new Date().getHours();
   const nombre = yo();   // el nombre elegido en Tareas, si lo hay
   $("saludo").innerHTML = `${h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"}${nombre ? `, ${esc(nombre)}` : ""}. Hoy es <b>${esc(largo(iso(new Date())))}</b>.`;
+  resumenHoy();
+  resumenTarea();
+  resumenCalendario();
+  resumenLavadoras();
+}
+
+/* ---------- pestaña «Apps»: un acceso por app ---------- */
+function pintarApps() {
   const ocultos = new Set(ajustes().ocultos);
   const caja = $("tarjetas"); caja.replaceChildren();
   for (const m of MODULOS) {
@@ -48,10 +57,7 @@ function pintarInicio() {
       + `<p>${esc(m.desc)}</p></div>${m.proximamente ? "" : '<span class="flecha" aria-hidden="true">›</span>'}`;
     caja.appendChild(t);
   }
-  resumenHoy();
-  resumenTarea();
-  resumenCalendario();
-  resumenLavadoras();
+  if (!caja.children.length) caja.innerHTML = '<p class="vacio">Has quitado todas las apps. Puedes volver a ponerlas en <a href="#ajustes">Ajustes</a>.</p>';
 }
 
 async function resumenHoy() {
@@ -604,7 +610,7 @@ function pintarAjustes() {
     const l = document.createElement("label"); l.className = "interruptor";
     l.innerHTML = `<span>${esc(m.nombre)}<small>${esc(m.desc)}</small></span>`;
     const c = document.createElement("input"); c.type = "checkbox"; c.checked = !a.ocultos.includes(m.id);
-    c.setAttribute("aria-label", `Mostrar ${m.nombre} en la portada`);
+    c.setAttribute("aria-label", `Mostrar ${m.nombre}`);
     c.addEventListener("change", () => {
       const ocultos = new Set(ajustes().ocultos);
       if (c.checked) ocultos.delete(m.id); else ocultos.add(m.id);
@@ -615,15 +621,27 @@ function pintarAjustes() {
 }
 
 /* ---------- navegación ---------- */
+/* Tres pestañas abajo: «Hoy» (#, la portada), «Apps» (#apps) y «Ajustes» (#ajustes). Las demás pantallas recuerdan
+   desde cuál se entró, para que «Volver» y la pestaña marcada lleven allí. */
+let pestana = "inicio";
 function ir() {
   let [v, arg] = location.hash.replace("#", "").split("/");
   v = v || "inicio";
   if (v === "lavadora") v = "lavadoras";   // #lavadora/ID: el QR de cada máquina
-  const vistas = ["inicio", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
+  const vistas = ["inicio", "apps", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
   if (!vistas.includes(v)) v = "inicio";
+  if (v === "inicio" || v === "apps" || v === "ajustes") pestana = v;
   for (const n of vistas) $("v-" + n).hidden = n !== v;
+  for (const n of ["inicio", "apps", "ajustes"]) {
+    if (n === pestana) $("tab-" + n).setAttribute("aria-current", "page"); else $("tab-" + n).removeAttribute("aria-current");
+  }
+  for (const a of document.querySelectorAll(".volver")) {
+    a.href = pestana === "apps" ? "#apps" : pestana === "ajustes" ? "#ajustes" : "#";
+    a.querySelector("span").textContent = pestana === "apps" ? "Apps" : pestana === "ajustes" ? "Ajustes" : "Hoy";
+  }
   vigilarLavadoras(v === "lavadoras");
   if (v === "inicio") pintarInicio();
+  if (v === "apps") pintarApps();
   if (v === "hoy") { diaElegido = null; pintarHoy(); }
   if (v === "tareas") { tareasLunes = null; pintarTareas(); }
   if (v === "calendario") { calMes = null; calDia = null; pintarCalendario(); }
@@ -641,5 +659,12 @@ let aviso = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; $("instalar").hidden = false; });
 $("instalar").addEventListener("click", async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $("instalar").hidden = true; });
 addEventListener("appinstalled", () => { $("instalar").hidden = true; $("instalar-texto").textContent = "Ya está instalada en este dispositivo."; });
-if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
+/* Dentro de la app de Android (movil/): sus avisos se encienden y apagan en los ajustes del móvil. */
+const appAndroid = window.SeminariumAndroid;
+if (appAndroid) {
+  $("instalar-texto").textContent = "Estás usando la app de Android: Seminarium se actualiza sola. Para el widget, mantén pulsada la pantalla de inicio y busca Seminarium en «Widgets».";
+  $("avisos-app").hidden = false;
+  $("avisos-app").addEventListener("click", () => appAndroid.abrirAvisos());
+} else if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
 else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) $("instalar-texto").textContent = "En iPhone o iPad: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».";
+if (!appAndroid && /android/i.test(navigator.userAgent)) $("instalar-android").hidden = false;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El escudo sobre crema, como el icono de la web. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/crema_icono" />
+    <foreground android:drawable="@mipmap/ic_launcher_frente" />
+</adaptive-icon>

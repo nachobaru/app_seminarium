@@ -15,6 +15,8 @@ const MODULOS = [
     url: "#calendario", ocultable: true },
   { id: "lavadoras", nombre: "Lavadoras", desc: "Quién ha puesto cada lavadora y cuándo acaba.", icono: "lavadora",
     url: "#lavadoras", ocultable: true },
+  { id: "academia", nombre: "Academia", desc: "Ejercicios de latín: declinaciones y verbos, con tu progreso.",
+    icono: "birrete", url: "../app_seminarium_academy/", ocultable: true },
 ];
 
 /* Dónde está la hoja de la semana que publica Liturgia (hoy.json lo genera su GitHub Action). */
