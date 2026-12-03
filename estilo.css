@@ -282,7 +282,6 @@ i.m-evento { background: var(--granate); }
 .lav-chip { --est: var(--granate); display: flex; align-items: center; gap: 6px; }
 .lav-chip.est-terminada { --est: var(--oro); }
 .lav-chip.est-ropa_dentro { --est: #c2410c; }
-.lav-chip i { font: 700 .85rem var(--serif); font-style: normal; color: var(--tinta); min-width: .6em; text-align: right; }
 .lav-chip svg { width: 28px; height: 28px; flex: none; }
 .lav-chip .tambor { transform-origin: 16px 16px; }
 .lav-chip .puerta { fill: var(--tarjeta); stroke: var(--est); stroke-width: 2.2; }

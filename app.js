@@ -440,11 +440,11 @@ function lineaLav(e) {
 /* Una línea por lavadora ocupada: número, bombo (gira mientras lava), quién la usa y a qué hora acaba. */
 function chipLav(e) {
   const q = e.quien === yo() ? "Tú" : esc(e.quien || "");
-  return `<div class="lav-chip est-${e.estado}" title="${esc(e.maquina.nombre)}"><i>${esc(e.maquina.id)}</i>`
+  return `<div class="lav-chip est-${e.estado}" title="${esc(e.maquina.nombre)}">`
     + `<svg viewBox="0 0 32 32" aria-hidden="true"><g class="tambor"><circle class="puerta" cx="16" cy="16" r="14"/><circle class="cristal" cx="16" cy="16" r="9.5"/>`
     + `<path class="agua" d="M7.4 17.4c2.1-1.4 4.1 1.4 6.3 0s4.2 1.4 6.3 0 4.1 1.4 6.2 0A9.4 9.4 0 0 1 7.4 17.4z"/>`
     + `<path class="brillo" d="M11 11.5a6.5 6.5 0 0 1 3.6-3"/></g></svg>`
-    + `<b>${q}</b><span>${e.estado === "en_marcha" ? "" : "acabó "}${horaDe(e.fin)}</span></div>`;
+    + `<b>${esc(e.maquina.id)} · ${q}</b><span>${e.estado === "en_marcha" ? "" : "acabó "}${horaDe(e.fin)}</span></div>`;
 }
 function tituloLav(todas) {
   const mia = todas.find((e) => e.estado !== "libre" && e.quien && e.quien === yo());
