@@ -155,10 +155,8 @@ async function pintarHoy() {
   const elegido = diaElegido || hoy;
   const id = domingoDe(elegido);
   caja.innerHTML = '<p class="vacio">Cargando la hoja…</p>';
-  const cargaLav = elegido === hoy ? cargarLavadoras() : null;   // a la vez que la hoja
   const s = await semana(id);
-  await cargaLav;
-  const agenda = htmlAgenda(elegido) + htmlLavadorasHoy(elegido);
+  const agenda = htmlAgenda(elegido);
   tabs.replaceChildren();
   if (!s) {
     caja.innerHTML = agenda + '<p class="vacio">No se ha podido cargar la hoja de esta semana. Comprueba la conexión y vuelve a intentarlo.</p>';
@@ -409,6 +407,13 @@ function lineaLav(e) {
   if (e.estado === "en_marcha") return `${n}: acaba a las ${horaDe(e.fin)} (${q})`;
   return `${n}: ${e.estado === "terminada" ? "terminada" : "ropa dentro"} (${q})`;
 }
+/* Icono de lavadora con su número y, debajo, quién la usa y a qué hora acaba. */
+function chipLav(e) {
+  const q = e.quien === yo() ? "Tú" : esc(e.quien || "");
+  return `<div class="lav-chip" title="${esc(e.maquina.nombre)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/>`
+    + `<path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="5.5"/><text x="12" y="16.6" text-anchor="middle">${esc(e.maquina.id)}</text></svg>`
+    + `<b>${q}</b><span>${e.estado === "en_marcha" ? "" : "acabó "}${horaDe(e.fin)}</span></div>`;
+}
 function tituloLav(todas) {
   const mia = todas.find((e) => e.estado !== "libre" && e.quien && e.quien === yo());
   if (mia) return mia.estado === "en_marcha" ? `Tu colada acaba a las ${horaDe(mia.fin)}` : "Tu colada ha terminado";
@@ -426,16 +431,11 @@ async function resumenLavadoras() {
   r.hidden = false;
   r.dataset.alerta = todas.some((e) => e.estado === "ropa_dentro" && e.quien === yo()) ? "si"
     : todas.some((e) => e.estado === "libre") ? "" : "ocupadas";
-  r.innerHTML = `<small>Lavadoras${lav.sinConexion ? " · sin conexión" : ""}</small><strong>${esc(tituloLav(todas))}</strong>`
-    + `<span>${todas.map(lineaLav).join(" · ")} ›</span>`;
+  const ocupadas = todas.filter((e) => e.estado !== "libre");
+  r.innerHTML = `<div class="lav-texto"><small>Lavadoras${lav.sinConexion ? " · sin conexión" : ""}</small><strong>${esc(tituloLav(todas))}</strong>`
+    + `${ocupadas.length ? "" : `<span>${todas.map(lineaLav).join(" · ")} ›</span>`}</div>`
+    + (ocupadas.length ? `<div class="lav-iconos">${ocupadas.map(chipLav).join("")}</div>` : "");
 }
-/* Para la pantalla «Hoy» (solo el día de hoy y si ya se ha descargado). */
-function htmlLavadorasHoy(f) {
-  if (f !== iso(new Date()) || !lav.hoja || ajustes().ocultos.includes("lavadoras")) return "";
-  return `<a class="agenda lav-agenda" href="#lavadoras"><small>Lavadoras</small><ul>`
-    + lavTodas().map((e) => `<li class="est-${e.estado}">${lineaLav(e)}</li>`).join("") + "</ul></a>";
-}
-
 /* Anillo de progreso con el tambor dentro (gira mientras lava). */
 function anilloLav(e) {
   const r = 27, c = 2 * Math.PI * r, p = e.estado === "libre" ? 0 : e.progreso ?? 1;
