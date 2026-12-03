@@ -1,6 +1,6 @@
 // Guarda Seminarium en el móvil para que abra sin conexión. Solo afecta a /app_seminarium/:
 // Liturgia y Trayectos tienen su propio funcionamiento. Al cambiar un fichero, sube VERSION.
-const VERSION = "sm-22";
+const VERSION = "sm-24";
 const FICHEROS = ["./", "index.html", "estilo.css", "app.js", "tema.js", "arranque.js", "arranque.css", "fuentes/eb-garamond-400.woff2", "fuentes/eb-garamond-600.woff2", "fuentes/eb-garamond-400-italic.woff2", "modulos.js", "tareas-datos.js", "tareas.js", "calendario-datos.js", "cumpleanos-datos.js", "calendario.js", "lavadoras-datos.js", "lavadoras.js", "manifest.webmanifest", "icono-180.png",
   "icono-32.png", "icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png"];
 
