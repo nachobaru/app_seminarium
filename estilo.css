@@ -318,20 +318,19 @@ i.m-evento { background: var(--granate); }
 
 /* ---------- Color de la app: Granate (por defecto), Azul o Verde, siempre con el oro ----------
    Se elige en Ajustes y se guarda en «seminarium.paleta» (este dispositivo); Liturgia, Trayectos y la Academia lo leen
-   también. «--granate» es el color principal (títulos, botones): en cada tema vale su color. El azul de Nacho (#6577E6)
-   es claro y con el oro o el texto blanco encima se lee mal: en claro, cabeceras y botones van en un azul más oscuro del
-   mismo tono y #6577E6 queda para detalles (y para el modo oscuro, donde sí se lee). El verde (#2F802B) va tal cual.
+   también. «--granate» es el color principal (títulos, botones): en cada tema vale su color. Partiendo del azul (#6577E6)
+   y el verde (#2F802B) de Nacho, apagados para que sean tan sobrios como el granate (misma saturación y luz, más o menos).
    Los oscuros llevan más especificidad para ganar al claro. */
-:root[data-paleta=azul] { --granate: #3446b0; --granate-2: #26338a; --granate-boton: #3446b0; --cab-a: #26338a; --cab-b: #3446b0;
-  --ico-b: #4152c4; --sombra-boton: rgba(38, 51, 138, .3); --arr-1: #6577e6; --arr-2: #26338a; --arr-3: #151c4d; }
-:root[data-paleta=verde] { --granate: #2f802b; --granate-2: #23621f; --granate-boton: #2f802b; --cab-a: #23621f; --cab-b: #2f802b;
-  --ico-b: #2f802b; --sombra-boton: rgba(35, 98, 31, .3); --arr-1: #3f9a3a; --arr-2: #23621f; --arr-3: #123610; }
+:root[data-paleta=azul] { --granate: #324376; --granate-2: #202d55; --granate-boton: #324376; --cab-a: #202d55; --cab-b: #324376;
+  --ico-b: #41548b; --sombra-boton: rgba(32, 45, 85, .3); --arr-1: #4f66a8; --arr-2: #202d55; --arr-3: #121a33; }
+:root[data-paleta=verde] { --granate: #33663c; --granate-2: #214a28; --granate-boton: #33663c; --cab-a: #214a28; --cab-b: #33663c;
+  --ico-b: #427b4b; --sombra-boton: rgba(33, 74, 40, .3); --arr-1: #4d8957; --arr-2: #214a28; --arr-3: #112815; }
 @media (prefers-color-scheme: dark) {
-  :root[data-paleta=azul]:not([data-tema=claro]) { --granate: #6577e6; }
-  :root[data-paleta=verde]:not([data-tema=claro]) { --granate: #3d9538; }
+  :root[data-paleta=azul]:not([data-tema=claro]) { --granate: #6478b9; }
+  :root[data-paleta=verde]:not([data-tema=claro]) { --granate: #4d8957; }
 }
-:root[data-paleta=azul][data-tema=oscuro] { --granate: #6577e6; }
-:root[data-paleta=verde][data-tema=oscuro] { --granate: #3d9538; }
+:root[data-paleta=azul][data-tema=oscuro] { --granate: #6478b9; }
+:root[data-paleta=verde][data-tema=oscuro] { --granate: #4d8957; }
 
 /* Selector de color en Ajustes: tres muestras con el filete de oro */
 .paletas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
@@ -343,4 +342,4 @@ i.m-evento { background: var(--granate); }
 .paleta[aria-checked=true] { border-color: var(--oro); box-shadow: 0 0 0 2px var(--oro); }
 .paleta[aria-checked=true] i svg { opacity: 1; }
 .paleta:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
-.paleta-granate { --m-a: #5d1420; --m-b: #7b1e2b; } .paleta-azul { --m-a: #26338a; --m-b: #6577e6; } .paleta-verde { --m-a: #23621f; --m-b: #2f802b; }
+.paleta-granate { --m-a: #5d1420; --m-b: #7b1e2b; } .paleta-azul { --m-a: #202d55; --m-b: #41548b; } .paleta-verde { --m-a: #214a28; --m-b: #427b4b; }

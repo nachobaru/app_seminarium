@@ -7,7 +7,7 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
   **Apps** (`#apps`), con un acceso por módulo: **Liturgia** (antes *Ordo*, repo `app_semiliturgy`), **Trayectos**
   (antes *Semi Trips*, repo `app_seminarytrips`), Tareas, Calendario y Lavadoras; y **Ajustes** (`#ajustes`), donde
   cada uno puede ocultar las apps que no use (desaparecen de «Apps» y su tarjeta de «Hoy») y elegir el color.
-- **Color**: Granate (el de siempre), Azul o Verde, siempre con el dorado. Se guarda en cada dispositivo
+- **Color**: Granate (el de siempre), Azul o Verde (sobrios, como el granate), siempre con el dorado. Se guarda en cada dispositivo
   (`seminarium.paleta`, atributo `data-paleta` en `<html>`) y lo siguen también Liturgia, Trayectos y la Academia
   (no ISET Academy, que va en su azul). Los colores están al final de `estilo.css`.
 - **Tareas**: los encargos de la semana y la cocina. Cada uno elige su nombre una vez (se guarda en el
