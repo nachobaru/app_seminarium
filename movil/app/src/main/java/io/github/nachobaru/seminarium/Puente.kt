@@ -13,6 +13,7 @@ import java.io.File
  * Lo que la web puede pedirle a la app (window.SeminariumAndroid). Solo se carga en páginas de nachobaru.github.io.
  *  - version(): para que la web sepa que está dentro de la app.
  *  - abrirAvisos(): ajustes de notificaciones de la app (botón «Avisos del móvil» en Ajustes de Seminarium).
+ *  - paleta(id): el color elegido en Ajustes (azul, verde; vacío = granate).
  *  - datosCambiados(): refrescar widget y avisos (se llama solo tras cada envío a una hoja de Google).
  *  - compartir(json): el menú «Compartir» de Android con textos y ficheros (la WebView no trae navigator.share
  *    ni sabe descargar ficheros creados en la página, como el Excel de Trayectos).
@@ -21,6 +22,9 @@ class Puente(private val a: MainActivity) {
     @JavascriptInterface fun version(): Int = BuildConfig.VERSION_CODE
 
     @JavascriptInterface fun abrirAvisos() { a.runOnUiThread { Avisos.abrirAjustes(a) } }
+
+    /** La web avisa del color elegido (al cargar y al cambiarlo en Ajustes): barras, widget y avisos lo siguen. */
+    @JavascriptInterface fun paleta(id: String) { a.runOnUiThread { a.cambiarPaleta(id) } }
 
     @JavascriptInterface fun datosCambiados() { a.runOnUiThread { a.leerNombre(refrescar = true) } }
 

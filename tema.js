@@ -20,6 +20,9 @@ const PALETAS = [
     const c = getComputedStyle(raiz).getPropertyValue("--cab-b").trim();
     if (meta && c) meta.content = c;
   }
+  // Dentro de la app de Android: la parte nativa (barras, widget, avisos) sigue el color elegido.
+  function avisarApp(id) { try { if (window.SeminariumAndroid && SeminariumAndroid.paleta) SeminariumAndroid.paleta(id || ""); } catch (e) { /* nada */ } }
+  avisarApp(raiz.dataset.paleta);
   if (boton) boton.addEventListener("click", () => {
     raiz.dataset.tema = raiz.dataset.temaEfectivo === "oscuro" ? "claro" : "oscuro";
     try { localStorage.setItem("seminarium.tema", raiz.dataset.tema); } catch (e) { /* nada */ }
@@ -39,6 +42,7 @@ const PALETAS = [
     }
   }
   function elegir(id) {
+    avisarApp(id);
     if (id === "granate") delete raiz.dataset.paleta; else raiz.dataset.paleta = id;
     try { if (id === "granate") localStorage.removeItem("seminarium.paleta"); else localStorage.setItem("seminarium.paleta", id); } catch (e) { /* nada */ }
     pintar(); aplicar();
