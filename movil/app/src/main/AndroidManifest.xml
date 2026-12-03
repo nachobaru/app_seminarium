@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Avisos: tu tarea el domingo, cumpleaños y «Tu colada ha terminado» -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Para que el aviso de la colada llegue a su hora (y no unos minutos tarde) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Seminarium"
+        android:supportsRtl="true"
+        android:theme="@style/Tema">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Enlaces de Seminarium (QR de las lavadoras, enlace para enlazar Trayectos...). Android solo los abre
+                 aquí si en Ajustes de la app se activa «Abrir enlaces compatibles». -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="nachobaru.github.io" android:pathPrefix="/app_seminarium" />
+                <data android:scheme="https" android:host="nachobaru.github.io" android:pathPrefix="/app_seminarytrips" />
+                <data android:scheme="https" android:host="nachobaru.github.io" android:pathPrefix="/app_semiliturgy" />
+            </intent-filter>
+            <!-- «Compartir → Seminarium» con un enlace de Seminarium (por ejemplo, el de enlazar Trayectos). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".WidgetSeminarium"
+            android:exported="true"
+            android:label="Seminarium">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_seminarium" />
+        </receiver>
+
+        <receiver
+            android:name=".Avisos$FinColada"
+            android:exported="false" />
+
+        <!-- Ficheros que la web comparte (el Excel de Trayectos, etc.) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.ficheros"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/ficheros" />
+        </provider>
+    </application>
+</manifest>

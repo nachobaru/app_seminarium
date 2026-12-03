@@ -1,5 +1,5 @@
 "use strict";
-/* Seminarium: portada con los módulos, pantalla «Hoy» y ajustes. Sin dependencias. */
+/* Seminarium: pestañas «Hoy» (portada), «Apps» y «Ajustes», y las pantallas de cada módulo. Sin dependencias. */
 
 const CLAVE_AJUSTES = "seminarium.v1.ajustes";
 const CLAVE_HOY = "seminarium.v1.hoy";        // copia de la última hoja vista, para abrir sin conexión
@@ -20,6 +20,7 @@ const ICONOS = {
   lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
   calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   lavadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M8.6 14.6c1.2-.9 2.2.9 3.4 0s2.2.9 3.4 0"/>',
+  birrete: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
   secadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M10.5 12c-.6.8.6 1.4 0 2.2M13.5 12c-.6.8.6 1.4 0 2.2"/>',
 };
 const icono = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
@@ -32,11 +33,37 @@ const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const largo = (f) => { const d = new Date(f + "T12:00:00"); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 
-/* ---------- portada ---------- */
+/* ---------- carga y sin conexión ---------- */
+/* Esqueletos grises mientras llegan los datos y un aviso discreto cuando se enseña la última copia guardada. */
+const esq = (w, h = 14, extra = "") => `<i class="esq" style="width:${w}%;height:${h}px;${extra}"></i>`;
+function cuandoGuardado(ms) {
+  if (!ms) return "";
+  const d = new Date(ms), hh = d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  return iso(d) === iso(new Date()) ? `hoy a las ${hh}` : `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}, ${hh}`;
+}
+const htmlAvisoRed = (ms) => `<p class="aviso-red" role="status">Sin conexión: mostrando lo último guardado${ms ? ` (${cuandoGuardado(ms)})` : ""}. Se actualizará sola al volver la conexión.</p>`;
+const htmlSinCopia = (que) => `<p class="aviso-red" role="status">Sin conexión y aún no hay nada guardado ${que}. Se cargará sola al volver la conexión.</p>`;
+const htmlEsqueletoHoy = () => `<div role="status" aria-busy="true" aria-label="Cargando la hoja">`
+  + `<article class="dia esqueleto">${esq(38, 11)}${esq(70, 24, "margin-top:10px")}${esq(30, 11, "margin-top:10px")}`
+  + [0, 1, 2].map(() => `<div class="bloque">${esq(25, 11)}${esq(90, 14, "margin-top:10px")}${esq(75, 14, "margin-top:6px")}</div>`).join("")
+  + "</article></div>";
+const htmlEsqueletoLav = () => `<div class="lav-rejilla" role="status" aria-busy="true" aria-label="Cargando las lavadoras">`
+  + [0, 1].map(() => `<div class="panel esqueleto">${esq(50, 16)}<i class="esq" style="width:70%;aspect-ratio:1;margin:12px auto;border-radius:50%"></i>${esq(60, 12)}</div>`).join("") + "</div>";
+let sinRedHoy = false;   // la última hoja que se enseñó era una copia guardada
+
+/* ---------- pestaña «Hoy» (portada): saludo y tarjetas de hoy ---------- */
 function pintarInicio() {
   const h = new Date().getHours();
   const nombre = yo();   // el nombre elegido en Tareas, si lo hay
   $("saludo").innerHTML = `${h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"}${nombre ? `, ${esc(nombre)}` : ""}. Hoy es <b>${esc(largo(iso(new Date())))}</b>.`;
+  resumenHoy();
+  resumenTarea();
+  resumenCalendario();
+  resumenLavadoras();
+}
+
+/* ---------- pestaña «Apps»: un acceso por app ---------- */
+function pintarApps() {
   const ocultos = new Set(ajustes().ocultos);
   const caja = $("tarjetas"); caja.replaceChildren();
   for (const m of MODULOS) {
@@ -48,16 +75,15 @@ function pintarInicio() {
       + `<p>${esc(m.desc)}</p></div>${m.proximamente ? "" : '<span class="flecha" aria-hidden="true">›</span>'}`;
     caja.appendChild(t);
   }
-  resumenHoy();
-  resumenTarea();
-  resumenCalendario();
-  resumenLavadoras();
+  if (!caja.children.length) caja.innerHTML = '<p class="vacio">Has quitado todas las apps. Puedes volver a ponerlas en <a href="#ajustes">Ajustes</a>.</p>';
 }
 
 async function resumenHoy() {
   const r = $("resumen-hoy");
   const hoy = iso(new Date());
+  if (!r.dataset.listo) r.innerHTML = `<small>Hoy</small>${esq(60, 20, "margin:6px 0")}${esq(45, 12)}`;   // esqueleto hasta la primera carga
   const sem = await semana(domingoDe(hoy));
+  r.dataset.listo = "1";
   if (sem && sem.hoja.tiempo && !$("saludo").querySelector(".tiempo")) {
     const s = document.createElement("span"); s.className = "tiempo";
     const tp = sem.hoja.tiempo;
@@ -72,7 +98,7 @@ async function resumenHoy() {
     return;
   }
   r.dataset.color = dia.color || "";
-  r.innerHTML = `<small>Hoy · ${esc(dia.color || "")}</small><strong>${esc(dia.celebracion)}</strong>`
+  r.innerHTML = `<small>Hoy · ${esc(dia.color || "")}${sem.sinConexion ? " · sin conexión" : ""}</small><strong>${esc(dia.celebracion)}</strong>`
     + `<span>${dia.cantos && dia.cantos.entrada ? "Entrada: " + esc(sinNumero(dia.cantos.entrada)) + " · " : ""}Ver la liturgia del día ›</span>`;
 }
 
@@ -93,19 +119,21 @@ async function cargarBase() {
 /* La hoja publicada por el encargado (hoja de Google) manda; si no hay, la de Liturgia (revisada o borrador). */
 async function semana(id) {
   const b = await cargarBase();
+  let fallo = false;
   if (b && b.publicacion_url && !(id in publicadas)) {
     try {
       const r = await fetch(`${b.publicacion_url}?semana=${encodeURIComponent(id)}`);
       const j = await r.json();
       publicadas[id] = j && j.hoja && j.hoja.dias ? j : null;
-    } catch (e) { publicadas[id] = undefined; }
+    } catch (e) { fallo = true; }   // sin anotar: se vuelve a intentar la próxima vez
   }
   let res = null;
   if (publicadas[id]) res = { hoja: publicadas[id].hoja, origen: "publicada", cuando: publicadas[id].publicada };
   else if (b && b.semanas && b.semanas[id]) res = { hoja: b.semanas[id], origen: b.semanas[id].revisada ? "revisada" : "borrador" };
   const copia = leer(CLAVE_HOY, {});
-  if (res && publicadas[id] !== undefined) { copia[id] = res; escribir(CLAVE_HOY, copia); return res; }
-  return copia[id] ? { ...copia[id], sinConexion: true } : res;   // sin conexión: lo último que se vio
+  if (res && !fallo) { res.guardado = Date.now(); copia[id] = res; escribir(CLAVE_HOY, copia); sinRedHoy = false; return res; }
+  sinRedHoy = true;
+  return copia[id] ? { ...copia[id], sinConexion: true } : res && { ...res, sinConexion: true };   // sin conexión: lo último que se vio
 }
 
 /* ---------- pantalla Hoy ---------- */
@@ -139,7 +167,7 @@ function htmlDia(d) {
 }
 
 function htmlOrigen(s) {
-  const extra = s.sinConexion ? " Sin conexión: es la última copia guardada." : "";
+  const extra = "";
   if (s.origen === "publicada") {
     const c = s.cuando ? new Date(s.cuando) : null;
     return `<p class="origen">Hoja publicada por el encargado de liturgia${c && !isNaN(c) ? ` el ${c.getDate()} de ${MESES[c.getMonth()]}` : ""}.${extra}</p>`;
@@ -154,12 +182,13 @@ async function pintarHoy() {
   const hoy = iso(new Date());
   const elegido = diaElegido || hoy;
   const id = domingoDe(elegido);
-  caja.innerHTML = '<p class="vacio">Cargando la hoja…</p>';
+  if (caja.dataset.semana !== id) caja.innerHTML = htmlEsqueletoHoy();   // si ya se enseña esta semana, se queda hasta que llegue lo nuevo
   const s = await semana(id);
-  const agenda = htmlAgenda(elegido);
+  const agenda = (s && s.sinConexion ? htmlAvisoRed(s.guardado) : "") + htmlAgenda(elegido);
   tabs.replaceChildren();
   if (!s) {
-    caja.innerHTML = agenda + '<p class="vacio">No se ha podido cargar la hoja de esta semana. Comprueba la conexión y vuelve a intentarlo.</p>';
+    delete caja.dataset.semana;
+    caja.innerHTML = htmlSinCopia("de esta semana") + htmlAgenda(elegido);
     return;
   }
   for (const d of s.hoja.dias) {
@@ -175,6 +204,7 @@ async function pintarHoy() {
     : `<p class="vacio">Hoy es ${esc(largo(elegido))}: la hoja de la semana empieza el lunes. Elige un día arriba.</p>`);
   if (s.hoja.avisos) h += `<div class="panel" style="margin-top:14px"><h3>Avisos de la semana</h3><p class="avisos">${esc(s.hoja.avisos)}</p></div>`;
   caja.innerHTML = h + htmlOrigen(s);
+  caja.dataset.semana = id;
   caja.classList.remove("cambia"); void caja.offsetWidth; caja.classList.add("cambia");   // transición al cambiar de día
 }
 
@@ -365,7 +395,7 @@ function pintarCumpleanos() {
 const CLAVE_LAV = "seminarium.v1.lavadoras";   // última copia del estado, para abrir sin conexión
 const LD = LAVADORAS_DATOS;
 // hoja: lo que devuelve el script por máquina; desfase: hora del servidor menos la del móvil (la cuenta atrás no depende del móvil)
-let lav = { hoja: null, desfase: 0, sinConexion: false };
+let lav = { hoja: null, desfase: 0, sinConexion: false, guardado: 0 };
 let lavForm = null;        // formulario «Poner colada» abierto: { id, prog (índice o "otro"), minutos }
 let lavEnviando = false, lavAviso = "", lavCarga = null, lavReloj = null;
 const horaDe = (ms) => new Date(ms - lav.desfase).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
@@ -374,15 +404,15 @@ const ahoraLav = () => Date.now() + lav.desfase;
 function recibirLav(j) {
   if (!j || !j.ok || typeof j.maquinas !== "object") throw new Error((j && j.error) || "respuesta");
   const s = Date.parse(j.ahora);
-  lav = { hoja: j.maquinas, desfase: isNaN(s) ? 0 : s - Date.now(), sinConexion: false };
-  escribir(CLAVE_LAV, { hoja: lav.hoja, desfase: lav.desfase });
+  lav = { hoja: j.maquinas, desfase: isNaN(s) ? 0 : s - Date.now(), sinConexion: false, guardado: Date.now() };
+  escribir(CLAVE_LAV, { hoja: lav.hoja, desfase: lav.desfase, guardado: lav.guardado });
 }
 function cargarLavadoras() {
   if (!LD.script_url) return Promise.resolve();
   if (lavCarga) return lavCarga;   // una sola descarga a la vez
   lavCarga = fetch(LD.script_url, { cache: "no-store" }).then((r) => r.json()).then(recibirLav).catch(() => {
     const c = leer(CLAVE_LAV, null);
-    lav = { hoja: lav.hoja || (c && c.hoja) || null, desfase: lav.hoja ? lav.desfase : (c && c.desfase) || 0, sinConexion: true };
+    lav = { hoja: lav.hoja || (c && c.hoja) || null, desfase: lav.hoja ? lav.desfase : (c && c.desfase) || 0, sinConexion: true, guardado: lav.hoja ? lav.guardado : c && c.guardado };
   }).finally(() => { lavCarga = null; });
   return lavCarga;
 }
@@ -513,14 +543,14 @@ function pintarLavadoras() {
     return;
   }
   if (!lav.hoja) {
-    caja.innerHTML = '<p class="vacio">Cargando…</p>';
-    cargarLavadoras().then(() => { if (lav.hoja) pintarLavadoras(); else caja.innerHTML = '<p class="vacio">No se ha podido cargar. Comprueba la conexión y vuelve a intentarlo.</p>'; });
+    caja.innerHTML = htmlEsqueletoLav();
+    cargarLavadoras().then(() => { if (lav.hoja) pintarLavadoras(); else caja.innerHTML = htmlSinCopia("de las lavadoras"); });
     return;
   }
   const todas = lavTodas(), elegida = todas.find((e) => e.maquina.id === lavAbierta);
   let h = `<div class="lav-rejilla">${todas.map(htmlLavadora).join("")}</div>` + (elegida ? htmlFichaLav(elegida) : "");
   if (lavAviso) h = `<p class="origen borrador">${esc(lavAviso)}</p>` + h;
-  if (lav.sinConexion) h += '<p class="origen">Sin conexión: es lo último que se vio, puede no estar al día.</p>';
+  if (lav.sinConexion) h = htmlAvisoRed(lav.guardado) + h;
   h += '<p class="origen">Apúntate al poner la colada y pulsa «Ya la he sacado» al recogerla. Si te olvidas, a los '
     + `${LD.aviso_ropa_dentro} minutos de acabar sale «Ropa dentro».</p>`;
   caja.innerHTML = h;
@@ -604,7 +634,7 @@ function pintarAjustes() {
     const l = document.createElement("label"); l.className = "interruptor";
     l.innerHTML = `<span>${esc(m.nombre)}<small>${esc(m.desc)}</small></span>`;
     const c = document.createElement("input"); c.type = "checkbox"; c.checked = !a.ocultos.includes(m.id);
-    c.setAttribute("aria-label", `Mostrar ${m.nombre} en la portada`);
+    c.setAttribute("aria-label", `Mostrar ${m.nombre}`);
     c.addEventListener("change", () => {
       const ocultos = new Set(ajustes().ocultos);
       if (c.checked) ocultos.delete(m.id); else ocultos.add(m.id);
@@ -615,15 +645,27 @@ function pintarAjustes() {
 }
 
 /* ---------- navegación ---------- */
+/* Tres pestañas abajo: «Hoy» (#, la portada), «Apps» (#apps) y «Ajustes» (#ajustes). Las demás pantallas recuerdan
+   desde cuál se entró, para que «Volver» y la pestaña marcada lleven allí. */
+let pestana = "inicio";
 function ir() {
   let [v, arg] = location.hash.replace("#", "").split("/");
   v = v || "inicio";
   if (v === "lavadora") v = "lavadoras";   // #lavadora/ID: el QR de cada máquina
-  const vistas = ["inicio", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
+  const vistas = ["inicio", "apps", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
   if (!vistas.includes(v)) v = "inicio";
+  if (v === "inicio" || v === "apps" || v === "ajustes") pestana = v;
   for (const n of vistas) $("v-" + n).hidden = n !== v;
+  for (const n of ["inicio", "apps", "ajustes"]) {
+    if (n === pestana) $("tab-" + n).setAttribute("aria-current", "page"); else $("tab-" + n).removeAttribute("aria-current");
+  }
+  for (const a of document.querySelectorAll(".volver")) {
+    a.href = pestana === "apps" ? "#apps" : pestana === "ajustes" ? "#ajustes" : "#";
+    a.querySelector("span").textContent = pestana === "apps" ? "Apps" : pestana === "ajustes" ? "Ajustes" : "Hoy";
+  }
   vigilarLavadoras(v === "lavadoras");
   if (v === "inicio") pintarInicio();
+  if (v === "apps") pintarApps();
   if (v === "hoy") { diaElegido = null; pintarHoy(); }
   if (v === "tareas") { tareasLunes = null; pintarTareas(); }
   if (v === "calendario") { calMes = null; calDia = null; pintarCalendario(); }
@@ -635,11 +677,31 @@ function ir() {
 addEventListener("hashchange", ir);
 ir();
 
+/* ---------- recuperarse sola al volver la conexión ---------- */
+/* Si lo que se ve es una copia guardada, se reintenta al volver la red, al volver a la app y cada 30 s mientras esté abierta. */
+function reintentar() {
+  if (document.hidden || (!sinRedHoy && !lav.sinConexion)) return;
+  const v = location.hash.replace("#", "").split("/")[0] || "inicio";
+  if (v === "inicio") { resumenHoy(); resumenLavadoras(); }
+  else if (v === "hoy") pintarHoy();
+  else if (v === "lavadoras" && !lavForm && !lavEnviando) cargarLavadoras().then(pintarLavadoras);
+}
+addEventListener("online", reintentar);
+document.addEventListener("visibilitychange", reintentar);
+setInterval(reintentar, 30000);
+
 /* ---------- instalación y funcionamiento sin conexión ---------- */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 let aviso = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; $("instalar").hidden = false; });
 $("instalar").addEventListener("click", async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $("instalar").hidden = true; });
 addEventListener("appinstalled", () => { $("instalar").hidden = true; $("instalar-texto").textContent = "Ya está instalada en este dispositivo."; });
-if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
+/* Dentro de la app de Android (movil/): sus avisos se encienden y apagan en los ajustes del móvil. */
+const appAndroid = window.SeminariumAndroid;
+if (appAndroid) {
+  $("instalar-texto").textContent = "Estás usando la app de Android: Seminarium se actualiza sola. Para el widget, mantén pulsada la pantalla de inicio y busca Seminarium en «Widgets».";
+  $("avisos-app").hidden = false;
+  $("avisos-app").addEventListener("click", () => appAndroid.abrirAvisos());
+} else if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar-texto").textContent = "Ya está instalada en este dispositivo.";
 else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) $("instalar-texto").textContent = "En iPhone o iPad: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».";
+if (!appAndroid && /android/i.test(navigator.userAgent)) $("instalar-android").hidden = false;
