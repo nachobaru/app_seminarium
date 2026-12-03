@@ -1,7 +1,8 @@
-/* Pantalla de arranque, la misma en Seminarium, Liturgia y Trayectos. Solo al abrir la app (no en cada recarga). */
+/* Pantalla de arranque, la misma en Seminarium, Liturgia y Trayectos. Solo al abrir la app (no en cada recarga).
+   Los colores siguen al tema (--arr-*, en estilo.css); sin tema, granate. */
 .arranque {
   position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 4px;
-  background: radial-gradient(circle at 50% 38%, #9a2b3c 0%, #5d1420 62%, #3a0c14 100%);
+  background: radial-gradient(circle at 50% 38%, var(--arr-1, #9a2b3c) 0%, var(--arr-2, #5d1420) 62%, var(--arr-3, #3a0c14) 100%);
   color: #fff; overflow: hidden; animation: arranque-fuera .45s ease 1.4s forwards;
 }
 .arranque.salta { animation: arranque-fuera .25s ease 0s forwards; }

@@ -1,5 +1,5 @@
 "use strict";
-/* Seminarium: pestañas «Hoy» (portada) y «Apps», pantallas de cada módulo y ajustes. Sin dependencias. */
+/* Seminarium: pestañas «Hoy» (portada), «Apps» y «Ajustes», y las pantallas de cada módulo. Sin dependencias. */
 
 const CLAVE_AJUSTES = "seminarium.v1.ajustes";
 const CLAVE_HOY = "seminarium.v1.hoy";        // copia de la última hoja vista, para abrir sin conexión
@@ -621,8 +621,8 @@ function pintarAjustes() {
 }
 
 /* ---------- navegación ---------- */
-/* Dos pestañas abajo: «Hoy» (#, la portada) y «Apps» (#apps). Las demás pantallas recuerdan desde cuál se entró,
-   para que «Volver» y la pestaña marcada lleven allí. */
+/* Tres pestañas abajo: «Hoy» (#, la portada), «Apps» (#apps) y «Ajustes» (#ajustes). Las demás pantallas recuerdan
+   desde cuál se entró, para que «Volver» y la pestaña marcada lleven allí. */
 let pestana = "inicio";
 function ir() {
   let [v, arg] = location.hash.replace("#", "").split("/");
@@ -630,14 +630,14 @@ function ir() {
   if (v === "lavadora") v = "lavadoras";   // #lavadora/ID: el QR de cada máquina
   const vistas = ["inicio", "apps", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
   if (!vistas.includes(v)) v = "inicio";
-  if (v === "inicio" || v === "apps") pestana = v;
+  if (v === "inicio" || v === "apps" || v === "ajustes") pestana = v;
   for (const n of vistas) $("v-" + n).hidden = n !== v;
-  for (const n of ["inicio", "apps"]) {
+  for (const n of ["inicio", "apps", "ajustes"]) {
     if (n === pestana) $("tab-" + n).setAttribute("aria-current", "page"); else $("tab-" + n).removeAttribute("aria-current");
   }
   for (const a of document.querySelectorAll(".volver")) {
-    a.href = pestana === "apps" ? "#apps" : "#";
-    a.querySelector("span").textContent = pestana === "apps" ? "Apps" : "Hoy";
+    a.href = pestana === "apps" ? "#apps" : pestana === "ajustes" ? "#ajustes" : "#";
+    a.querySelector("span").textContent = pestana === "apps" ? "Apps" : pestana === "ajustes" ? "Ajustes" : "Hoy";
   }
   vigilarLavadoras(v === "lavadoras");
   if (v === "inicio") pintarInicio();
