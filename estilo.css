@@ -343,3 +343,12 @@ i.m-evento { background: var(--granate); }
 .paleta[aria-checked=true] i svg { opacity: 1; }
 .paleta:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
 .paleta-granate { --m-a: #5d1420; --m-b: #7b1e2b; } .paleta-azul { --m-a: #202d55; --m-b: #41548b; } .paleta-verde { --m-a: #214a28; --m-b: #427b4b; }
+
+/* Carga y sin conexión: esqueletos grises (no dependen del color elegido) y aviso discreto */
+.esq { display: block; border-radius: 6px; background-size: 200% 100%; animation: esq 1.4s ease-in-out infinite;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--tinta) 8%, var(--tarjeta)) 30%, color-mix(in srgb, var(--tinta) 16%, var(--tarjeta)) 50%, color-mix(in srgb, var(--tinta) 8%, var(--tarjeta)) 70%); }
+@keyframes esq { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .esq { animation: none; } }
+.esqueleto { --lit: var(--borde); }
+.aviso-red { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; font-size: .82rem; line-height: 1.35;
+  background: color-mix(in srgb, var(--tinta) 8%, var(--tarjeta)); border: 1px solid var(--borde); color: var(--suave); }
