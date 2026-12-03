@@ -437,11 +437,13 @@ function lineaLav(e) {
   if (e.estado === "en_marcha") return `${n}: acaba a las ${horaDe(e.fin)} (${q})`;
   return `${n}: ${e.estado === "terminada" ? "terminada" : "ropa dentro"} (${q})`;
 }
-/* Icono de lavadora con su número y, debajo, quién la usa y a qué hora acaba. */
+/* Una línea por lavadora ocupada: número, bombo (gira mientras lava), quién la usa y a qué hora acaba. */
 function chipLav(e) {
   const q = e.quien === yo() ? "Tú" : esc(e.quien || "");
-  return `<div class="lav-chip" title="${esc(e.maquina.nombre)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/>`
-    + `<path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="5.5"/><text x="12" y="16.6" text-anchor="middle">${esc(e.maquina.id)}</text></svg>`
+  return `<div class="lav-chip est-${e.estado}" title="${esc(e.maquina.nombre)}"><i>${esc(e.maquina.id)}</i>`
+    + `<svg viewBox="0 0 32 32" aria-hidden="true"><g class="tambor"><circle class="puerta" cx="16" cy="16" r="14"/><circle class="cristal" cx="16" cy="16" r="9.5"/>`
+    + `<path class="agua" d="M7.4 17.4c2.1-1.4 4.1 1.4 6.3 0s4.2 1.4 6.3 0 4.1 1.4 6.2 0A9.4 9.4 0 0 1 7.4 17.4z"/>`
+    + `<path class="brillo" d="M11 11.5a6.5 6.5 0 0 1 3.6-3"/></g></svg>`
     + `<b>${q}</b><span>${e.estado === "en_marcha" ? "" : "acabó "}${horaDe(e.fin)}</span></div>`;
 }
 function tituloLav(todas) {

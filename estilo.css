@@ -278,12 +278,21 @@ i.m-evento { background: var(--granate); }
 .instalar:disabled { opacity: .6; cursor: default; }
 .resumen-lav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lav-texto { min-width: 0; }
-.lav-iconos { display: flex; gap: 12px; flex-shrink: 0; }
-.lav-chip { display: flex; flex-direction: column; align-items: center; max-width: 84px; text-align: center; line-height: 1.15; }
-.lav-chip svg { width: 36px; height: 36px; fill: none; stroke: var(--tinta); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.lav-chip svg text { fill: var(--tinta); stroke: none; font: 700 7.5px var(--serif); }
-.lav-chip b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; color: var(--tinta); }
-.lav-chip span { font-size: .78rem; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lav-iconos { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.lav-chip { --est: var(--granate); display: flex; align-items: center; gap: 6px; }
+.lav-chip.est-terminada { --est: var(--oro); }
+.lav-chip.est-ropa_dentro { --est: #c2410c; }
+.lav-chip i { font: 700 .85rem var(--serif); font-style: normal; color: var(--tinta); min-width: .6em; text-align: right; }
+.lav-chip svg { width: 28px; height: 28px; flex: none; }
+.lav-chip .tambor { transform-origin: 16px 16px; }
+.lav-chip .puerta { fill: var(--tarjeta); stroke: var(--est); stroke-width: 2.2; }
+.lav-chip .cristal { fill: color-mix(in srgb, var(--est) 10%, var(--tarjeta)); stroke: color-mix(in srgb, var(--est) 45%, var(--tarjeta)); stroke-width: 1.2; }
+.lav-chip .agua { fill: color-mix(in srgb, var(--est) 40%, var(--tarjeta)); }
+.lav-chip .brillo { fill: none; stroke: color-mix(in srgb, var(--est) 55%, var(--tarjeta)); stroke-width: 1.6; stroke-linecap: round; }
+.lav-chip.est-en_marcha .tambor { animation: girar 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .lav-chip.est-en_marcha .tambor { animation: none; } }
+.lav-chip b { font-size: .8rem; color: var(--tinta); max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lav-chip span { font-size: .8rem; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lav-ajena { margin: 0; font-size: .82rem; }
 .lav-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
 .lav-form .suave { margin: 0 0 8px; }
