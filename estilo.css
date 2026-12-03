@@ -276,6 +276,14 @@ i.m-evento { background: var(--granate); }
 .lav-ficha .instalar { margin: 0; }
 .instalar.primario { background: var(--granate-boton); border-color: var(--granate-boton); color: #fff; }
 .instalar:disabled { opacity: .6; cursor: default; }
+.resumen-lav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lav-texto { min-width: 0; }
+.lav-iconos { display: flex; gap: 12px; flex-shrink: 0; }
+.lav-chip { display: flex; flex-direction: column; align-items: center; max-width: 84px; text-align: center; line-height: 1.15; }
+.lav-chip svg { width: 36px; height: 36px; fill: none; stroke: var(--tinta); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.lav-chip svg text { fill: var(--tinta); stroke: none; font: 700 7.5px var(--serif); }
+.lav-chip b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; color: var(--tinta); }
+.lav-chip span { font-size: .78rem; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lav-ajena { margin: 0; font-size: .82rem; }
 .lav-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
 .lav-form .suave { margin: 0 0 8px; }
@@ -294,10 +302,6 @@ i.m-evento { background: var(--granate); }
 .duracion select:focus-visible { outline: none; border-color: var(--oro); box-shadow: 0 0 0 3px color-mix(in srgb, var(--oro) 35%, transparent); }
 .lav-acaba { margin: 12px 0 0; color: var(--suave); }
 .lav-acaba b { color: var(--tinta); font: 600 1.2rem var(--serif); }
-.lav-agenda li { --c: #3f8a55; }
-.lav-agenda li.est-en_marcha { --c: var(--granate); }
-.lav-agenda li.est-terminada { --c: var(--oro); }
-.lav-agenda li.est-ropa_dentro { --c: #c2410c; }
 .resumen-lav { --lit: #3f8a55; }
 .resumen-lav[data-alerta=si] { --lit: #c2410c; }
 .resumen-lav[data-alerta=ocupadas] { --lit: var(--granate); }
