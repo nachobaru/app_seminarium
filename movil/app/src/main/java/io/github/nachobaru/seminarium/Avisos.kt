@@ -66,7 +66,7 @@ object Avisos {
         crearCanales(c)
         val n = NotificationCompat.Builder(c, canal)
             .setSmallIcon(icono)
-            .setColor(0xFF7B1E2B.toInt())
+            .setColor(Paleta.actual(c).principal)
             .setContentTitle(titulo)
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))

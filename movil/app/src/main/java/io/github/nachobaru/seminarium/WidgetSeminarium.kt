@@ -30,6 +30,7 @@ class WidgetSeminarium : AppWidgetProvider() {
         private fun pintar(c: Context, am: AppWidgetManager, ids: IntArray) {
             val e = Resumen.guardado(c)
             val v = RemoteViews(c.packageName, R.layout.widget_seminarium)
+            v.setInt(R.id.w_raiz, "setBackgroundResource", Paleta.actual(c).fondoWidget)
             if (e != null) {
                 v.setTextViewText(R.id.w_fecha, e.fecha)
                 v.setTextViewText(R.id.w_celebracion, e.celebracion.ifBlank { "Liturgia del día" })

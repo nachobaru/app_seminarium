@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
             userAgentString = "$userAgentString SeminariumAndroid/${BuildConfig.VERSION_CODE}"
             setSupportMultipleWindows(false)               // target="_blank" se abre en la misma vista
         }
+        Paleta.actual(this).let { pintarBarras(it) }
         web.addJavascriptInterface(Puente(this), "SeminariumAndroid")
         web.webChromeClient = WebChromeClient()            // sin esto no salen los confirm() y prompt() de la web
         web.webViewClient = Cliente()
@@ -89,6 +90,18 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    /** Barras del sistema del color elegido; si ha cambiado, también el widget. */
+    fun cambiarPaleta(id: String?) {
+        val cambiada = Paleta.guardar(this, id)
+        pintarBarras(Paleta.actual(this))
+        if (cambiada) WidgetSeminarium.pintarTodos(this)
+    }
+
+    private fun pintarBarras(p: Paleta.Colores) {
+        window.statusBarColor = p.oscuro
+        window.navigationBarColor = p.oscuro
+    }
+
     private fun destino(i: Intent?): String? {
         if (i == null) return null
         i.getStringExtra(RUTA)?.let { return if (it.isEmpty()) null else INICIO + it }
@@ -103,6 +116,10 @@ class MainActivity : ComponentActivity() {
      */
     fun leerNombre(refrescar: Boolean = false) {
         if (Uri.parse(web.url ?: "").host != HOST) { if (refrescar) Refresco.ahora(this); return }
+        // Por si la web no ha avisado (página antigua en caché): el color también se lee de localStorage.
+        web.evaluateJavascript(
+            "(function(){try{return localStorage.getItem('seminarium.paleta')||'granate'}catch(e){return 'granate'}})()"
+        ) { r -> cambiarPaleta(runCatching { JSONTokener(r).nextValue() as? String }.getOrNull()) }
         web.evaluateJavascript(
             "(function(){try{return (JSON.parse(localStorage.getItem('seminarium.v1.tareas')||'{}').yo)||''}catch(e){return ''}})()"
         ) { r ->

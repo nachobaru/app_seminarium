@@ -22,6 +22,9 @@ Guía de instalación para los compañeros: [`android.html`](../android.html)
 - **Datos**: la app tiene su propio almacenamiento, separado del navegador. Lo que esté guardado solo en el navegador
   (Trayectos sin hoja de Google, cambios de Liturgia sin publicar) no pasa solo a la app. Ni el origen, ni las URLs, ni
   las claves de `localStorage` cambian.
+- **El color**: la barra de estado y de navegación, el widget y el acento de los avisos siguen el color elegido en Ajustes
+  (Granate, Azul o Verde, clave `seminarium.paleta`). La web se lo pasa a la app con `SeminariumAndroid.paleta(id)` al
+  cargar y al cambiarlo (y la app lo relee de `localStorage` al cargar cada página y al salir). Código en `Paleta.kt`.
 - **Tu nombre**: el widget y los avisos usan el nombre elegido en Tareas o Lavadoras (`seminarium.v1.tareas` → `yo`),
   que la app lee de la web al cargar cada página y al salir.
 - **Enlaces**: dentro de la app se abre todo lo de `nachobaru.github.io` (Seminarium, Liturgia, Trayectos); lo demás
