@@ -24,6 +24,7 @@ import java.time.LocalDateTime
  * Ajustes del móvil → Notificaciones → Seminarium (la web lleva ahí con el botón «Avisos del móvil»).
  *  - Tu tarea: el domingo desde las 19:00, la de la semana que empieza.
  *  - Cumpleaños: el mismo día, desde las 9:00.
+ *  - Colada en marcha: aviso fijo con la cuenta atrás de cada lavadora tuya, hasta que acaba.
  *  - Tu colada: a la hora en que acaba (alarma).
  * Los dos primeros se comprueban cada vez que la app se refresca (cada 15 minutos más o menos), así que pueden llegar
  * unos minutos después de la hora.
@@ -32,6 +33,8 @@ object Avisos {
     private const val CANAL_TAREA = "tarea"
     private const val CANAL_CUMPLEANOS = "cumpleanos"
     private const val CANAL_COLADA = "colada"
+    private const val CANAL_EN_MARCHA = "colada_en_marcha"
+    private const val ID_EN_MARCHA = 10   // 10..19: una por lavadora tuya en marcha
     private const val PREFS = "avisos"
 
     fun crearCanales(c: Context) {
@@ -41,6 +44,8 @@ object Avisos {
                 .apply { description = "El domingo por la tarde, la tarea que te toca la semana que empieza" },
             NotificationChannel(CANAL_CUMPLEANOS, "Cumpleaños", NotificationManager.IMPORTANCE_DEFAULT)
                 .apply { description = "Por la mañana, quién cumple años hoy en la comunidad" },
+            NotificationChannel(CANAL_EN_MARCHA, "Colada en marcha", NotificationManager.IMPORTANCE_LOW)
+                .apply { description = "Aviso fijo con el tiempo que le falta a cada lavadora tuya hasta que acaba" },
             NotificationChannel(CANAL_COLADA, "Tu colada", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Cuando acaba la lavadora o secadora que has puesto" },
         ))
@@ -117,6 +122,7 @@ object Avisos {
         val mia = estado.todas().orEmpty()
             .filter { yo != null && it.quien == yo && it.estado == Lavadoras.Est.EN_MARCHA && it.fin != null }
             .minByOrNull { it.fin!! }
+        enMarcha(c, estado, yo)
         val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (mia == null || prefs.getString("colada_avisada", null) == mia.fin.toString()) {
             am.cancel(alarma(c)); return
@@ -128,9 +134,49 @@ object Avisos {
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cuando, pi)
     }
 
+    /** Un aviso fijo por cada lavadora tuya en marcha, con cuenta atrás que Android actualiza solo; se quita al acabar. */
+    private fun enMarcha(c: Context, estado: Repositorio.EstadoLavadoras, yo: String?) {
+        val nm = NotificationManagerCompat.from(c)
+        val mias = estado.todas().orEmpty()
+            .filter { yo != null && it.quien == yo && it.estado == Lavadoras.Est.EN_MARCHA && it.fin != null }
+            .sortedBy { it.fin!! }
+            .take(10)
+        val ahora = System.currentTimeMillis()
+        val usados = HashSet<Int>()
+        if (puede(c)) {
+            crearCanales(c)
+            mias.forEachIndexed { k, e ->
+                val cuando = e.fin!!.toEpochMilli() - estado.desfaseMs
+                if (cuando <= ahora) return@forEachIndexed
+                val id = ID_EN_MARCHA + k
+                usados += id
+                val n = NotificationCompat.Builder(c, CANAL_EN_MARCHA)
+                    .setSmallIcon(R.drawable.ic_lavadora)
+                    .setColor(Paleta.actual(c).principal)
+                    .setContentTitle("${e.maquina.nombre} en marcha")
+                    .setContentText("Acaba a las " + java.time.Instant.ofEpochMilli(cuando)
+                        .atZone(java.time.ZoneId.systemDefault()).toLocalTime().withSecond(0).withNano(0))
+                    .setWhen(cuando)
+                    .setShowWhen(true)
+                    .setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setSilent(true)
+                    .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                    .setContentIntent(abrir(c, "#lavadoras", id))
+                    .setTimeoutAfter(cuando - ahora + 60_000)   // por si la app no vuelve a refrescar
+                    .build()
+                runCatching { nm.notify(id, n) }
+            }
+        }
+        for (id in ID_EN_MARCHA until ID_EN_MARCHA + 10) if (id !in usados) nm.cancel(id)
+    }
+
     class FinColada : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
             val maquina = intent.getStringExtra(EXTRA_MAQUINA).orEmpty()
+            NotificationManagerCompat.from(c).cancel(ID_EN_MARCHA)
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("colada_avisada", intent.getStringExtra(EXTRA_FIN)).apply()
             mostrar(c, 3, CANAL_COLADA, R.drawable.ic_lavadora, "Tu colada ha terminado",
