@@ -280,6 +280,7 @@ i.m-evento { background: var(--granate); }
 .lav-texto { min-width: 0; }
 .lav-iconos { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
 .lav-chip { --est: var(--granate); display: flex; align-items: center; gap: 6px; }
+.lav-chip.est-libre { --est: #3f8a55; }
 .lav-chip.est-terminada { --est: var(--oro); }
 .lav-chip.est-ropa_dentro { --est: #c2410c; }
 .lav-chip svg { width: 28px; height: 28px; flex: none; }
