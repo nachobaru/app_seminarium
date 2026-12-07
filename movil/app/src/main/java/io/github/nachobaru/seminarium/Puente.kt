@@ -15,6 +15,8 @@ import java.io.File
  *  - abrirAvisos(): ajustes de notificaciones de la app (botón «Avisos del móvil» en Ajustes de Seminarium).
  *  - paleta(id): el color elegido en Ajustes (azul, verde; vacío = granate).
  *  - datosCambiados(): refrescar widget y avisos (se llama solo tras cada envío a una hoja de Google).
+ *  - guardarDescarga(json): guarda un fichero en Descargas/Seminarium y avisa con una notificación para abrirlo
+ *    (el PDF de Liturgia). Devuelve false si no se pudo (Android 9 o anterior): la web usa entonces compartir.
  *  - compartir(json): el menú «Compartir» de Android con textos y ficheros (la WebView no trae navigator.share
  *    ni sabe descargar ficheros creados en la página, como el Excel de Trayectos).
  */
@@ -27,6 +29,20 @@ class Puente(private val a: MainActivity) {
     @JavascriptInterface fun paleta(id: String) { a.runOnUiThread { a.cambiarPaleta(id) } }
 
     @JavascriptInterface fun datosCambiados() { a.runOnUiThread { a.leerNombre(refrescar = true) } }
+
+    @JavascriptInterface fun guardarDescarga(json: String): Boolean {
+        val j = runCatching { JSONObject(json) }.getOrNull() ?: return false
+        val nombre = j.optString("nombre").replace(Regex("""[\\/:*?"<>|]"""), "_").ifBlank { "fichero" }
+        val bytes = runCatching { Base64.decode(j.optString("datos"), Base64.DEFAULT) }.getOrNull() ?: return false
+        if (!Descargas.disponible()) return false
+        var ok = false
+        val hecho = java.util.concurrent.CountDownLatch(1)
+        a.runOnUiThread {   // el aviso (Toast) sale desde el hilo principal
+            ok = Descargas.guardar(a, nombre, j.optString("tipo").ifBlank { "application/octet-stream" }, bytes); hecho.countDown()
+        }
+        hecho.await(15, java.util.concurrent.TimeUnit.SECONDS)
+        return ok
+    }
 
     @JavascriptInterface fun compartir(json: String) {
         val j = runCatching { JSONObject(json) }.getOrNull() ?: return
@@ -90,7 +106,13 @@ class Puente(private val a: MainActivity) {
               function descarga(a) {
                 var b = blobs.get(a.href);
                 if (!b || !a.hasAttribute('download')) return false;
-                enviar('', '', [new File([b], a.getAttribute('download') || 'fichero', { type: b.type })]);
+                var f = new File([b], a.getAttribute('download') || 'fichero', { type: b.type });
+                if (f.type === 'application/pdf' && A.guardarDescarga) {   // PDF: a Descargas, con aviso para abrirlo
+                  b64(f).then(function (d) {
+                    var ok = A.guardarDescarga(JSON.stringify({ nombre: f.name, tipo: f.type, datos: d }));
+                    if (!ok) enviar('', '', [f]);
+                  });
+                } else enviar('', '', [f]);
                 return true;
               }
               var clic = HTMLAnchorElement.prototype.click;
