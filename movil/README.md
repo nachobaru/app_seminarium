@@ -7,8 +7,9 @@ App pequeña para móviles Android (8 o posterior) que **abre la web de Seminari
   la siguiente) y las lavadoras (tu colada y a qué hora acaba, o cuántas hay libres). Cada parte abre su pantalla.
 - **Avisos**, cada uno en su canal para poder apagarlo aparte (Ajustes de Seminarium → «Avisos del móvil»):
   tu tarea el domingo desde las 19:00, los cumpleaños del día desde las 9:00 y «Tu colada ha terminado» a su hora.
-- **Compartir ficheros**: el Excel de Trayectos y el YAML de Liturgia salen por el menú «Compartir» de Android
-  (la WebView no sabe descargar ficheros creados en la página).
+- **Compartir ficheros**: el Excel de Trayectos y los archivos de hojas de Liturgia salen por el menú «Compartir» de Android
+  (la WebView no sabe descargar ficheros creados en la página). El **PDF de Liturgia** se guarda en
+  Descargas/Seminarium y sale una notificación para abrirlo (`Descargas.kt`; en Android 9 o anterior, por «Compartir»).
 
 Como carga la web cada vez, **los cambios de la web llegan sin reinstalar**. Solo hace falta un APK nuevo si cambia
 algo de esta carpeta (widget, avisos...).
