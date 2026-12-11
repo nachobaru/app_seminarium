@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -44,6 +45,16 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private val pedirPermiso = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    /** Petición de micrófono de la web (afinador) a la espera de que el usuario responda al permiso de Android. */
+    private var peticionMicro: PermissionRequest? = null
+    private val pedirMicro = registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        val p = peticionMicro
+        peticionMicro = null
+        if (p != null) {
+            if (concedido) p.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else p.deny()
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(estado: Bundle?) {
         super.onCreate(estado)
@@ -57,7 +68,26 @@ class MainActivity : ComponentActivity() {
         }
         Paleta.actual(this).let { pintarBarras(it) }
         web.addJavascriptInterface(Puente(this), "SeminariumAndroid")
-        web.webChromeClient = WebChromeClient()            // sin esto no salen los confirm() y prompt() de la web
+        web.webChromeClient = object : WebChromeClient() { // sin esto no salen los confirm() y prompt() de la web
+            /** getUserMedia (afinador de Técnica de canto): solo micrófono y solo para páginas de Seminarium. */
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val quiereMicro = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                    if (!esNuestra(request.origin) || !quiereMicro) { request.deny(); return@runOnUiThread }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        peticionMicro?.deny()
+                        peticionMicro = request
+                        pedirMicro.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                if (peticionMicro === request) peticionMicro = null
+            }
+        }
         web.webViewClient = Cliente()
         web.loadUrl(destino(intent) ?: INICIO)
 
