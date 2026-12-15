@@ -13,6 +13,7 @@ import java.time.LocalDate
  * No toca nada de las apps web: solo lee sus ficheros publicados.
  */
 class Repositorio(contexto: Context, private val espera: Int = 10_000) {
+    private val appContexto = contexto.applicationContext
     private val prefs = contexto.applicationContext.getSharedPreferences("seminarium", Context.MODE_PRIVATE)
 
     companion object {
@@ -42,6 +43,8 @@ class Repositorio(contexto: Context, private val espera: Int = 10_000) {
     var ultimaDuracion: Int
         get() = prefs.getInt("ultima_duracion", 60)
         set(v) { prefs.edit().putInt("ultima_duracion", v).apply() }
+
+    fun biblia(): Biblia = Biblia.desdeJson(appContexto.assets.open("biblia.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
 
     private fun descargar(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection

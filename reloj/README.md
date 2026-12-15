@@ -9,6 +9,8 @@ App pequeña para relojes Wear OS (Galaxy Watch 4 o posterior) con:
 - **Lavadoras**: si están libres, quién las ha puesto y cuándo acaban. Desde el reloj también se puede poner una colada
   o marcar «Ya la he sacado». Cuando acaba **tu** colada, el reloj te avisa con una notificación (puede llegar un
   par de minutos tarde: Wear OS agrupa las alarmas para ahorrar batería). La primera vez pide permiso para notificar.
+- **Mundo de la Biblia**: esquemas de las 30 preguntas (ideas y frase clave), dentro de la app, sin conexión. El texto sale de
+  Seminarium Academia: si cambia, regenerar con `node reloj/scripts/generar_biblia.js ruta/a/mundo-biblia/estudio-datos.js`.
 - **Tile** (pantalla rápida al deslizar desde la esfera): celebración y color de hoy, tu tarea y las lavadoras.
 
 Lee los mismos datos que la web, así que **no hay que mantener nada aparte**: `tareas-datos.js` y `lavadoras-datos.js`
