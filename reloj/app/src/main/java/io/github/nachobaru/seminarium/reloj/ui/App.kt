@@ -131,6 +131,7 @@ fun App() {
                 tarea = { nav.navigate(if (estado.yo == null) "nombre" else "tarea") },
                 oraciones = { nav.navigate("oraciones") },
                 lavadoras = { nav.navigate("lavadoras") },
+                biblia = { nav.navigate("biblia/lista") },
                 nombre = { nav.navigate("nombre") })
         }
         composable("lavadoras") {
@@ -150,6 +151,8 @@ fun App() {
                 nav.popBackStack()
             }
         }
+        composable("biblia/lista") { BibliaLista(repo, nav) }
+        composable("biblia/leer") { BibliaLeer(repo, nav) }
         composable("tarea") { MiTarea(estado, hoy) }
         composable("oraciones") {
             Oraciones(estado, hoy) { dia -> alcance.launch { cargarSemana(dia) } }
@@ -168,7 +171,7 @@ fun App() {
 
 /** Lista con desplazamiento curvo, hora arriba e indicador de posición (se mueve con el bisel). */
 @Composable
-private fun Pantalla(contenido: ScalingLazyListScope.() -> Unit) {
+internal fun Pantalla(contenido: ScalingLazyListScope.() -> Unit) {
     val lista = rememberScalingLazyListState()
     Scaffold(
         timeText = { TimeText() },
@@ -184,24 +187,24 @@ private fun Pantalla(contenido: ScalingLazyListScope.() -> Unit) {
     }
 }
 
-private val coloresChip @Composable get() = ChipDefaults.chipColors(
+internal val coloresChip @Composable get() = ChipDefaults.chipColors(
     backgroundColor = Paleta.granate, contentColor = Color.White, secondaryContentColor = Paleta.oroClaro,
 )
 
 @Composable
-private fun Titulo(texto: String) = Text(
+internal fun Titulo(texto: String) = Text(
     texto, color = Paleta.oroClaro, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold,
     fontSize = 20.sp, textAlign = TextAlign.Center,
 )
 
 @Composable
-private fun Nota(texto: String, color: Color = Paleta.suave) = Text(
+internal fun Nota(texto: String, color: Color = Paleta.suave) = Text(
     texto, color = color, style = MaterialTheme.typography.caption2, textAlign = TextAlign.Center,
     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
 )
 
 @Composable
-private fun Inicio(estado: Estado, hoy: LocalDate, tarea: () -> Unit, oraciones: () -> Unit, lavadoras: () -> Unit, nombre: () -> Unit) {
+private fun Inicio(estado: Estado, hoy: LocalDate, tarea: () -> Unit, oraciones: () -> Unit, lavadoras: () -> Unit, biblia: () -> Unit, nombre: () -> Unit) {
     val dia = estado.liturgia[Liturgia.domingoDe(hoy)]?.hoja?.dias?.firstOrNull { it.fecha == hoy }
     Pantalla {
         item { ListHeader { Titulo("Seminarium") } }
@@ -234,6 +237,13 @@ private fun Inicio(estado: Estado, hoy: LocalDate, tarea: () -> Unit, oraciones:
                 modifier = Modifier.fillMaxWidth(), colors = coloresChip, onClick = lavadoras,
                 label = { Text("Lavadoras") },
                 secondaryLabel = { Text(resumenLavadoras(estado), maxLines = 2) },
+            )
+        }
+        item {
+            Chip(
+                modifier = Modifier.fillMaxWidth(), colors = coloresChip, onClick = biblia,
+                label = { Text("Mundo de la Biblia") },
+                secondaryLabel = { Text("Esquemas de las 30 preguntas", maxLines = 2) },
             )
         }
         if (estado.yo != null) item {
