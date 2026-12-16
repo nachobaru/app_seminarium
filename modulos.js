@@ -19,7 +19,7 @@ const MODULOS = [
     url: "#calendario", ocultable: true },
   { id: "lavadoras", nombre: "Lavadoras", desc: "Quién ha puesto cada lavadora y cuándo acaba.", icono: "lavadora",
     url: "#lavadoras", ocultable: true },
-  { id: "academia", nombre: "Academia", desc: "Ejercicios de latín: declinaciones y verbos, con tu progreso.",
+  { id: "academia", nombre: "Academia", desc: "Latín, Lógica, Filosofía Antigua, Música, Biblia y Griego: guías, ejercicios y tests.",
     icono: "birrete", url: "../app_seminarium_academy/", ocultable: true },
 ];
 
