@@ -58,6 +58,7 @@ function pintarInicio() {
   $("saludo").innerHTML = `${h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches"}${nombre ? `, ${esc(nombre)}` : ""}. Hoy es <b>${esc(largo(iso(new Date())))}</b>.`;
   resumenHoy();
   resumenTarea();
+  cargarAusencias().then(resumenTarea);
   resumenCalendario();
   resumenLavadoras();
 }
@@ -183,12 +184,12 @@ async function pintarHoy() {
   const elegido = diaElegido || hoy;
   const id = domingoDe(elegido);
   if (caja.dataset.semana !== id) caja.innerHTML = htmlEsqueletoHoy();   // si ya se enseña esta semana, se queda hasta que llegue lo nuevo
-  const s = await semana(id);
-  const agenda = (s && s.sinConexion ? htmlAvisoRed(s.guardado) : "") + htmlAgenda(elegido);
+  const [s] = await Promise.all([semana(id), elegido === hoy ? cargarAusencias() : null]);
+  const agenda = (s && s.sinConexion ? htmlAvisoRed(s.guardado) : "") + htmlCubresHoy(elegido) + htmlAgenda(elegido);
   tabs.replaceChildren();
   if (!s) {
     delete caja.dataset.semana;
-    caja.innerHTML = htmlSinCopia("de esta semana") + htmlAgenda(elegido);
+    caja.innerHTML = htmlSinCopia("de esta semana") + htmlCubresHoy(elegido) + htmlAgenda(elegido);
     return;
   }
   for (const d of s.hoja.dias) {
@@ -228,7 +229,8 @@ function resumenTarea() {
   const t = T.de(s, p);
   r.innerHTML = `<small>Tu tarea · ${antes}</small><strong>${esc(t.tarea)}</strong>`
     + `<span>${s.lunes !== lunesPorDefecto() ? `Desde el ${esc(largo(s.lunes))}, ` : ""}${conQuien(t)}`
-    + `${t.cocina ? ` · Cocina (grupo ${s.cocina.grupo})` : ""} ›</span>`;
+    + `${t.cocina ? ` · Cocina (grupo ${s.cocina.grupo})` : ""} ›</span>`
+    + cubresResumen(p);
 }
 
 let tareasLunes = null;
@@ -244,6 +246,7 @@ function pintarTareas() {
   $("tareas-titulo").innerHTML = `<b>${s.pausa ? esc(s.pausa.nombre || "Vacaciones") : "Semana " + s.ciclo}</b><small>${fechas}</small>`;
   if (s.pausa) {
     $("tareas").innerHTML = `<p class="vacio">Vacaciones: esta semana no hay tareas.<br>Se retoma el ${esc(largo(s.vuelta))}.</p>`;
+    pintarAusencias();
     return;
   }
   const marca = (n) => (n === p ? `<mark>${esc(n)}</mark>` : esc(n));
@@ -264,9 +267,151 @@ function pintarTareas() {
     h += `<div class="panel"><h3>Tus próximas semanas</h3><ul class="proximas">${filas.join("")}</ul></div>`;
   }
   $("tareas").innerHTML = h;
+  pintarAusencias();
 }
 $("tareas-ant").addEventListener("click", () => { tareasLunes = Tareas.sumar(tareasLunes || lunesPorDefecto(), -7); pintarTareas(); });
 $("tareas-sig").addEventListener("click", () => { tareasLunes = Tareas.sumar(tareasLunes || lunesPorDefecto(), 7); pintarTareas(); });
+
+/* ---------- ausencias: quien falta lo apunta, y el auxiliar de la semana ve a quién cubre
+   (datos en ausencias-datos.js, hoja de Google con scripts/ausencias-script.gs, cálculo en ausencias.js) ---------- */
+const CLAVE_AUS = "seminarium.v1.ausencias";   // última copia, para abrir sin conexión
+const AD = AUSENCIAS_DATOS;
+const A = Ausencias.crear(AD, T);
+let aus = { lista: null, sinConexion: false };
+let ausForm = null;      // formulario abierto: { quien, desde, hasta }
+let ausEnviando = false, ausAviso = "", ausCarga = null;
+const hayAusencias = () => !!AD.script_url && !ajustes().ocultos.includes("tareas");
+
+function recibirAus(j) {
+  if (!j || !j.ok || !Array.isArray(j.ausencias)) throw new Error((j && j.error) || "respuesta");
+  aus = { lista: j.ausencias, sinConexion: false };
+  escribir(CLAVE_AUS, { lista: aus.lista });
+}
+function cargarAusencias() {
+  if (!AD.script_url) return Promise.resolve();
+  if (ausCarga) return ausCarga;
+  ausCarga = fetch(AD.script_url, { cache: "no-store" }).then((r) => r.json()).then(recibirAus).catch(() => {
+    const c = leer(CLAVE_AUS, null);
+    aus = { lista: aus.lista || (c && c.lista) || null, sinConexion: true };
+  }).finally(() => { ausCarga = null; });
+  return ausCarga;
+}
+async function enviarAus(cuerpo) {
+  ausEnviando = true; ausAviso = ""; pintarAusencias();
+  try {
+    const r = await fetch(AD.script_url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+    recibirAus(await r.json());
+    ausForm = null;
+  } catch (e) {
+    ausAviso = "No se ha podido guardar: comprueba la conexión y vuelve a intentarlo.";
+  } finally { ausEnviando = false; pintarAusencias(); }
+}
+
+const diaCorto = (f) => `${DIAS[new Date(f + "T12:00:00").getDay()].slice(0, 3)} ${new Date(f + "T12:00:00").getDate()}`;
+const rangoAus = (a) => (a.desde === a.hasta ? diaCorto(a.desde) : `${diaCorto(a.desde)} – ${diaCorto(a.hasta)}`);
+const cuandoAus = (a) => (a.completa ? "toda la semana" : rangoAus(a));
+/* Lo que cubre el auxiliar (si es el de ese lunes y eres tú). */
+const cubresDe = (lunes, p, desdeDia) => { const c = A.cubrir(T.semana(lunes), aus.lista, desdeDia); return c.auxiliares.includes(p) ? c.cubrir : []; };
+const textoCubre = (x) => `<b>${esc(x.quien)}</b>: ${esc(x.tarea)}${x.con.length ? ` (con ${x.con.map(esc).join(" y ")})` : ""}`;
+
+/* Semanas que hay que mirar «hoy»: la actual y, el domingo, también la que viene. */
+const semanasHoy = () => [...new Set([lunesActual(), lunesPorDefecto()])];
+
+function cubresResumen(p) {
+  if (!hayAusencias() || !aus.lista) return "";
+  const hoy = iso(new Date());
+  const n = semanasHoy().flatMap((l) => cubresDe(l, p, l === lunesActual() ? hoy : undefined));
+  return n.length ? `<span class="cubres">Cubres a ${esc(yLista(n.map((x) => x.quien)))} ›</span>` : "";
+}
+
+/* Aviso destacado en «Hoy» para el auxiliar. */
+function htmlCubresHoy(f) {
+  const p = yo();
+  if (f !== iso(new Date()) || !p || !hayAusencias() || !aus.lista) return "";
+  const hoy = iso(new Date());
+  const filas = semanasHoy().flatMap((l) => cubresDe(l, p, l === lunesActual() ? hoy : undefined)
+    .map((x) => `<li><b>Cubres a ${esc(x.quien)}</b>${esc(x.tarea)}${x.cocina ? " · y su cocina" : ""} · ${esc(rangoAus(x))}</li>`));
+  return filas.length ? `<a class="agenda cubres-agenda" href="#tareas"><small>Alguien falta · te toca cubrirlo${aus.sinConexion ? " · sin conexión" : ""}</small><ul>${filas.join("")}</ul></a>` : "";
+}
+
+function pintarAusencias() {
+  const arriba = $("ausencias-cubres"), abajo = $("ausencias");
+  const s = T.semana(tareasLunes || lunesPorDefecto());
+  if (!hayAusencias() || s.pausa) { arriba.innerHTML = ""; abajo.innerHTML = ""; return; }
+  if (!aus.lista) {
+    arriba.innerHTML = "";
+    abajo.innerHTML = '<div class="panel"><h3>Ausencias</h3><p class="suave">Cargando…</p></div>';
+    cargarAusencias().then(() => { if (aus.lista) pintarAusencias(); else abajo.innerHTML = '<p class="vacio">No se han podido cargar las ausencias. Comprueba la conexión.</p>'; });
+    return;
+  }
+  const p = yo(), c = A.cubrir(s, aus.lista), semanaDe = A.deSemana(aus.lista, s.lunes);
+  // Aviso al auxiliar
+  const mios = p && c.auxiliares.includes(p) ? c.cubrir : [];
+  arriba.innerHTML = mios.length
+    ? `<div class="mi-tarea cubres-card"><small>Alguien falta · te toca cubrirlo</small><strong>Cubres a ${esc(yLista(mios.map((x) => x.quien)))}</strong>`
+      + `<ul>${mios.map((x) => `<li>${textoCubre(x)}${x.cocina ? " · y su cocina" : ""} <em>${esc(cuandoAus(x))}</em></li>`).join("")}</ul></div>`
+    : "";
+  // Lista y formulario
+  let h = `<div class="panel"><h3>Ausencias${aus.sinConexion ? ' <small class="suave">· sin conexión</small>' : ""}</h3>`;
+  if (semanaDe.length) {
+    h += '<ul class="ausencias-lista">' + semanaDe.map((a) => `<li><span><b>${esc(a.quien)}</b> falta · ${esc(cuandoAus(a))}`
+      + `${a.por && a.por !== a.quien ? `<small>lo ha avisado ${esc(a.por)}</small>` : ""}</span>`
+      + `<button type="button" class="aus-anular" data-id="${esc(a.id)}" aria-label="Anular el aviso de ${esc(a.quien)}">Anular</button></li>`).join("") + "</ul>";
+    if (c.auxiliarFalta.length) h += `<p class="aviso-aus">El auxiliar de la semana (${esc(c.auxiliares.join(", "))}) también falta: habrá que repartirlo a mano.</p>`;
+    else if (!c.auxiliares.length) h += "";
+    else h += `<p class="suave">Los cubre ${esc(c.auxiliares.join(" y "))}, que esta semana es ${esc(AD.auxiliar.toLowerCase())}.</p>`;
+  } else h += '<p class="suave">Nadie ha avisado de que falte esta semana.</p>';
+  if (ausForm) {
+    const f = ausForm;
+    h += `<div class="lav-form"><label class="quien">¿Quién falta? <select id="aus-quien">`
+      + T.personas.slice().sort((a, b) => a.localeCompare(b, "es")).map((n) => `<option${n === f.quien ? " selected" : ""}>${esc(n)}</option>`).join("")
+      + `</select></label>`
+      + `<label class="quien">Desde <input type="date" id="aus-desde" value="${esc(f.desde)}"></label>`
+      + `<label class="quien">Hasta (incluido) <input type="date" id="aus-hasta" value="${esc(f.hasta)}"></label>`
+      + `<div class="botones"><button type="button" class="instalar" data-aus="hoy">Solo hoy</button>`
+      + `<button type="button" class="instalar" data-aus="semana">Esta semana</button>`
+      + `<button type="button" class="instalar" data-aus="proxima">La que viene</button></div>`
+      + `<p class="suave">${f.quien !== p ? `Estás avisando por ${esc(f.quien)}. ` : ""}Verán el aviso todos los que abran Seminarium.</p>`
+      + `${ausAviso ? `<p class="aviso-aus">${esc(ausAviso)}</p>` : ""}`
+      + `<div class="botones"><button type="button" class="instalar primario" id="aus-guardar"${ausEnviando ? " disabled" : ""}>${ausEnviando ? "Guardando…" : "Avisar"}</button>`
+      + `<button type="button" class="instalar" id="aus-cancelar">Cancelar</button></div></div>`;
+  } else {
+    h += `<div class="botones"><button type="button" class="instalar primario" id="aus-nueva">${p ? "Falto" : "Avisar de una ausencia"}</button></div>`
+      + (ausAviso ? `<p class="aviso-aus">${esc(ausAviso)}</p>` : "");
+  }
+  abajo.innerHTML = h + "</div>";
+}
+
+$("v-tareas").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || !hayAusencias()) return;
+  if (b.id === "aus-nueva") {
+    const hoy = iso(new Date()), l = tareasLunes || lunesPorDefecto();
+    const d = l === lunesActual() ? hoy : l;
+    ausForm = { quien: yo() || T.personas[0], desde: d, hasta: d }; ausAviso = ""; pintarAusencias();
+  } else if (b.id === "aus-cancelar") { ausForm = null; ausAviso = ""; pintarAusencias(); }
+  else if (b.dataset.aus && ausForm) {
+    const hoy = iso(new Date());
+    if (b.dataset.aus === "hoy") ausForm.desde = ausForm.hasta = hoy;
+    else if (b.dataset.aus === "semana") { ausForm.desde = hoy; ausForm.hasta = Tareas.sumar(lunesActual(), 6); }
+    else { ausForm.desde = Tareas.sumar(lunesActual(), 7); ausForm.hasta = Tareas.sumar(lunesActual(), 13); }
+    ausAviso = ""; pintarAusencias();
+  } else if (b.id === "aus-guardar" && ausForm && !ausEnviando) {
+    const e = A.error(ausForm.quien, ausForm.desde, ausForm.hasta);
+    if (e) { ausAviso = e; pintarAusencias(); return; }
+    enviarAus({ accion: "faltar", quien: ausForm.quien, desde: ausForm.desde, hasta: ausForm.hasta, por: yo() || ausForm.quien });
+  } else if (b.classList.contains("aus-anular") && !ausEnviando) {
+    const a = (aus.lista || []).find((x) => x.id === b.dataset.id);
+    if (a && confirm(`¿Anular el aviso de que falta ${a.quien}?`)) enviarAus({ accion: "anular", id: a.id, por: yo() || "" });
+  }
+});
+$("v-tareas").addEventListener("change", (ev) => {
+  if (!ausForm) return;
+  const k = { "aus-quien": "quien", "aus-desde": "desde", "aus-hasta": "hasta" }[ev.target.id];
+  if (!k) return;
+  ausForm[k] = ev.target.value;
+  if (k === "desde" && ausForm.hasta < ausForm.desde) ausForm.hasta = ausForm.desde;
+  ausAviso = ""; pintarAusencias();
+});
 
 /* ---------- calendario del ISET y cumpleaños (datos en calendario-datos.js y cumpleanos-datos.js) ---------- */
 const K = Calendario.crear(CALENDARIO_DATOS, CUMPLEANOS_DATOS);

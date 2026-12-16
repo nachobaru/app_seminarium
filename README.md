@@ -12,6 +12,9 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
   (no ISET Academy, que va en su azul). Los colores están al final de `estilo.css`.
 - **Tareas**: los encargos de la semana y la cocina. Cada uno elige su nombre una vez (se guarda en el
   móvil) y ve su tarea en la portada; el domingo ya sale la de la semana siguiente.
+- **Ausencias** (dentro de Tareas): quien falta pulsa «Falto» (él u otro por él) y elige los días. El **auxiliar** de la
+  semana (la tarea «Auxiliar y cine») ve en Tareas, en «Hoy» y en la portada «Cubres a X: su tarea», con los días.
+  Se guarda en una hoja de Google, así que lo ve cualquiera, con el navegador o con la app. Sin avisos al móvil.
 - **Calendario**: el calendario del ISET por meses (lectivo, festivos y vacaciones, exámenes, ejercicios) con sus
   avisos, y una sección de **Cumpleaños** de la comunidad que cada uno puede añadir a su calendario
   (Google Calendar, iPhone, Outlook) con la suscripción `cumpleanos.ics`. Lo de cada día sale también en la portada y en «Hoy».
@@ -35,6 +38,9 @@ HTML, CSS y JavaScript sin dependencias ni compilación. GitHub Pages publica la
 | `modulos.js` | Lista de módulos (tarjetas). Para añadir uno nuevo, p. ej. Tareas, se añade aquí. |
 | `tareas-datos.js` | **Datos de las tareas**: personas, tareas, grupos de cocina, vacaciones y permutas. Lo que se edita. |
 | `tareas.js` | Cálculo de la rotación (se prueba con `node scripts/probar_tareas.js`) |
+| `ausencias-datos.js` | URL del script de ausencias y qué tarea es la del auxiliar. Lo que se edita. |
+| `ausencias.js` | Quién falta y a quién cubre el auxiliar (se prueba con `node scripts/probar_ausencias.js`) |
+| `scripts/ausencias-script.gs` | Script de la hoja de Google donde se apuntan las ausencias. Cómo montarlo: al principio del fichero. |
 | `calendario-datos.js` | **Datos del calendario del ISET**: cuatrimestres y eventos (con su color). Lo que se edita. |
 | `cumpleanos-datos.js` | **Cumpleaños**: solo nombre de pila (la web es pública). Tras editarlo: `node scripts/generar_ics.js` |
 | `calendario.js` | Cálculo del calendario y del `.ics` (se prueba con `node scripts/probar_calendario.js`) |
