@@ -7,6 +7,8 @@
 const MODULOS = [
   { id: "liturgia", nombre: "Liturgia", desc: "Hoja de liturgia semanal: celebraciones, himnos y cantos.",
     icono: "libro", url: "../app_semiliturgy/", ocultable: true },
+  { id: "horas", nombre: "Horas", desc: "Liturgia de las Horas y lecturas de la misa de cada día.", icono: "horas",
+    url: "#horas", ocultable: true },
   { id: "trayectos", nombre: "Trayectos", desc: "Viajes pastorales y pago de la gasolina.", icono: "coche",
     url: "../app_seminarytrips/", ocultable: true },
   { id: "tareas", nombre: "Tareas", desc: "Encargos semanales de la comunidad.", icono: "lista",

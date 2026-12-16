@@ -365,3 +365,94 @@ i.m-evento { background: var(--granate); }
 .esqueleto { --lit: var(--borde); }
 .aviso-red { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; font-size: .82rem; line-height: 1.35;
   background: color-mix(in srgb, var(--tinta) 8%, var(--tarjeta)); border: 1px solid var(--borde); color: var(--suave); }
+
+/* Horas: Liturgia de las Horas y lecturas de la misa */
+.hr-volver { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px;
+  padding: 8px 16px 8px 10px; border-radius: 99px; text-decoration: none; font-weight: 600; font-size: .95rem;
+  color: #fff; background: var(--granate-boton, #7b1e2b); box-shadow: 0 2px 10px rgba(93, 20, 32, .3); }
+.hr-volver svg { width: 18px; height: 18px; fill: none; stroke: #e7c983; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hr-volver:active { transform: scale(.97); }
+.hr-nav a { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--borde); background: var(--tarjeta); display: grid; place-items: center;
+  color: var(--granate); font-size: 1.4rem; line-height: 1; text-decoration: none; flex: none; }
+.hr-nav a:active { transform: scale(.94); }
+.hr-nav small a.hr-hoy { display: inline; width: auto; height: auto; border: 0; background: none; font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.hr-dia { background: color-mix(in srgb, var(--lit, var(--borde)) 12%, var(--tarjeta)); border: 1px solid var(--borde); border-top: 6px solid var(--lit, var(--borde));
+  border-radius: 16px; box-shadow: var(--sombra); padding: 14px 16px 12px; margin-bottom: 16px; }
+.hr-dia small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.hr-dia h2 { margin: 2px 0 4px; font: 600 1.45rem/1.2 var(--serif); letter-spacing: .02em; color: var(--granate); }
+.hr-dia p { margin: 0; font-size: .85rem; color: var(--suave); }
+.hr-sub { margin: 20px 2px 8px; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--granate); }
+.hr-lista { display: grid; gap: 10px; }
+.hr-fila { display: flex; align-items: center; gap: 14px; text-decoration: none; background: var(--tarjeta); border: 1px solid var(--borde);
+  border-radius: 16px; box-shadow: var(--sombra); padding: 12px 14px; transition: transform .08s, border-color .15s; }
+.hr-fila:hover { border-color: var(--oro); }
+.hr-fila:active { transform: scale(.985); }
+.hr-fila.ahora { border-color: var(--oro); box-shadow: 0 0 0 2px var(--oro), var(--sombra); }
+.hr-fila .ico, .hr-cab .ico { flex: none; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--cab-a), var(--ico-b)); box-shadow: inset 0 0 0 2px rgba(217, 181, 106, .55); }
+.hr-fila .ico svg, .hr-cab .ico svg { width: 26px; height: 26px; fill: none; stroke: #e7c983; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hr-fila .txt { flex: 1; min-width: 0; }
+.hr-fila b { display: block; font: 600 1.3rem/1.15 var(--serif); color: var(--tinta); }
+.hr-fila small { display: block; font-size: .82rem; color: var(--suave); line-height: 1.3; }
+.hr-fila .cuando { flex: none; font-size: .78rem; color: var(--suave); text-align: right; }
+.pastilla-ahora { font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 99px;
+  color: #3d2c08; background: var(--oro); }
+.hr-pie { margin: 22px 4px 0; text-align: center; font-size: .78rem; color: var(--suave); }
+.hr-pie a { color: var(--suave); }
+.hr-error { text-align: center; }
+.hr-error .instalar { margin: 8px auto 2px; }
+
+/* una hora */
+.hr-cab { display: flex; align-items: center; gap: 14px; margin: 2px 0 14px; }
+.hr-cab .titulo-vista { margin: 0; line-height: 1.1; }
+.hr-cab .suave { margin: 2px 0 0; }
+.hr-barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0 -16px 14px; padding: 8px 16px;
+  background: color-mix(in srgb, var(--papel) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borde); }
+.hr-indice { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.hr-indice button, .hr-opc button { flex: none; padding: 6px 13px; border-radius: 99px; border: 1px solid var(--borde); background: var(--tarjeta);
+  color: var(--tinta); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hr-indice button:active { transform: scale(.96); }
+.hr-tam { flex: none; display: flex; gap: 4px; }
+.hr-tam button { width: 38px; height: 34px; border-radius: 99px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--granate);
+  font: 600 1.05rem var(--serif); cursor: pointer; padding: 0; }
+.hr-tam small { font: 700 .62rem system-ui, sans-serif; vertical-align: super; margin-left: 1px; }
+.hr-opc { display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 99px; overflow-x: auto; scrollbar-width: none; }
+.hr-opc button { flex: 1; border: 0; background: transparent; color: var(--suave); }
+.hr-opc button[aria-selected=true] { background: var(--granate-boton, #7b1e2b); color: #fff; }
+
+.hr-texto { --t: 1.18rem; font-family: var(--serif); font-size: var(--t); line-height: 1.5; }
+.hr-texto.t0 { --t: 1.04rem; } .hr-texto.t2 { --t: 1.34rem; } .hr-texto.t3 { --t: 1.52rem; }
+.hr-sec { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; box-shadow: var(--sombra); padding: 14px 18px 8px;
+  margin-bottom: 14px; scroll-margin-top: 64px; }
+.hr-sec h3 { margin: 0 0 8px; padding-bottom: 6px; font: 700 .72rem system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--granate); border-bottom: 1px solid var(--borde); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.hr-sec h3 small { font-weight: 600; letter-spacing: .04em; color: var(--suave); text-transform: none; }
+.hr-sec h4 { margin: 14px 0 6px; font: 600 1.05em var(--serif); color: var(--tinta); }
+.hr-sec h4 .ref { display: block; font-weight: 600; color: var(--granate); }
+.hr-sec h4 .lema { display: block; font-weight: 400; font-style: italic; font-size: .92em; color: var(--suave); }
+.hr-sec h4.titulo-lect { font-style: italic; font-weight: 400; margin-top: 4px; }
+.hr-sec p { margin: 0 0 .75em; }
+.hr-sec .salmo + .salmo { border-top: 1px dashed var(--borde); margin-top: 6px; padding-top: 2px; }
+.hr-sec .salmo h4:first-of-type { margin-top: 4px; }
+.hr-sec .gloria { font-style: italic; color: var(--suave); font-size: .95em; }
+.hr-texto .ant { padding: 8px 12px; margin: 6px 0 8px; border-left: 3px solid var(--oro); border-radius: 0 10px 10px 0; background: var(--oro-claro); color: var(--oro-tinta); }
+.hr-texto .ant b { font: 700 .62em system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; }
+.hr-texto .rub { color: var(--granate); font-style: normal; }
+.hr-texto .rubrica { color: var(--suave); font-style: italic; font-size: .92em; }
+.hr-texto .cita { color: var(--granate); font-weight: 600; font-size: .92em; margin-bottom: .4em; }
+.hr-texto .cita .lema { display: block; font-weight: 400; font-style: italic; color: var(--suave); }
+.hr-texto .resps p { margin: 0 0 .35em; padding-left: 1.5em; text-indent: -1.5em; }
+.hr-texto .resps .rub { display: inline-block; width: 1.3em; text-indent: 0; }
+.hr-texto .resp-pueblo { color: var(--suave); font-size: .95em; }
+.hr-texto ul.preces { list-style: none; margin: 0 0 .6em; padding: 0; }
+.hr-texto ul.preces li { margin: 0 0 .65em; padding-left: 1.1em; position: relative; }
+.hr-texto ul.preces li::before { content: "✠"; position: absolute; left: 0; top: .1em; font-size: .6em; color: var(--oro); }
+.hr-texto .html-salmo p { margin: 0 0 .75em; }
+.hr-texto .html-salmo small { display: block; margin: -.35em 0 .75em; font: 600 .75em system-ui, sans-serif; letter-spacing: .04em; color: var(--granate); font-style: italic; }
+.hr-fin { text-align: center; color: var(--oro); font-size: 1.3rem; margin: 6px 0 0; }
+.hr-texto .hr-fin { margin-top: 4px; }
+.hr-carga h2, .hr-carga small, .hr-carga p { background: color-mix(in srgb, var(--tinta) 8%, var(--tarjeta)); border-radius: 6px; color: transparent; }
+.hr-carga h2 { width: 70%; } .hr-carga small { width: 35%; } .hr-carga p { width: 50%; margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) { .hr-carga { animation: hr-pulso 1.4s ease-in-out infinite; } }
+@keyframes hr-pulso { 50% { opacity: .55; } }
+.hr-esq .hr-sec { height: 120px; opacity: .6; }
