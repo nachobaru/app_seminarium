@@ -8,6 +8,9 @@
  *     Ejecutar como: «Yo». Quién tiene acceso: «Cualquier usuario». Autoriza los permisos que pida.
  *  4. Copia la URL que acaba en /exec y ponla en ausencias-datos.js (script_url) del repositorio app_seminarium.
  *
+ * (Si el proyecto de Apps Script no se creó desde la hoja sino suelto en script.google.com, pon en ID_HOJA el
+ * identificador de la hoja: lo que hay entre /d/ y /edit en su dirección.)
+ *
  * Si algún día cambias este código: Implementar → Gestionar implementaciones → lápiz → Versión: «Nueva versión».
  * Así la URL no cambia.
  *
@@ -16,6 +19,7 @@
  * «Registro» guarda todo lo que se ha hecho, con quién lo hizo.
  */
 
+const ID_HOJA = "";   // vacío: la hoja a la que está unido el script
 const AUSENCIAS = "Ausencias";
 const REGISTRO = "Registro";
 const COLUMNAS = ["Id", "Quién falta", "Desde", "Hasta", "Marcado por", "Creada", "Anulada"];
@@ -78,7 +82,7 @@ function apuntar(cuando, accion, detalle, por) {
 }
 
 function pestana(nombre, cabecera) {
-  const libro = SpreadsheetApp.getActive();
+  const libro = ID_HOJA ? SpreadsheetApp.openById(ID_HOJA) : SpreadsheetApp.getActive();
   let hoja = libro.getSheetByName(nombre);
   if (!hoja) {
     const primera = libro.getSheets()[0];
