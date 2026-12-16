@@ -24,6 +24,11 @@ App instalable (PWA) que reúne las apps de la comunidad del Seminario Metropoli
   Se apunta uno poniendo cuánto dura, en horas y minutos (el nombre es el elegido en Tareas), y pulsa «Ya la he sacado» al recoger; si nadie lo
   pulsa, a los 15 minutos de acabar sale «Ropa dentro». Cada máquina lleva pegado un QR que abre directamente su
   ficha (`#lavadora/ID`). El resumen sale en la portada, en «Hoy» y en el reloj (que además avisa cuando acaba tu colada).
+- **Horas**: la Liturgia de las Horas (Oficio de lectura, Laudes, Tercia, Sexta, Nona, Vísperas y Completas) y las
+  lecturas de la misa de cada día, con día anterior/siguiente, índice por partes y tamaño de letra. Los textos y el
+  calendario salen de la librería abierta [Breviarium](https://github.com/Breviarium-app/breviarium--core) y **no se copian
+  al repositorio**: `horas.js` los carga de jsDelivr (versión fija en `FUENTE`) y el service worker los guarda en la caché
+  `breviarium-1` para usarlos sin conexión después de la primera vez. Los textos en español son de la Liturgia de las Horas (CEE).
 - **Hoy**: la liturgia del día (celebración, color, Laudes, Eucaristía, cantos y Vísperas) con la hoja que ha
   **publicado** el encargado de liturgia desde Liturgia → «Publicar». Si esa semana aún no está publicada,
   muestra el borrador calculado y lo avisa. Sin conexión, enseña lo último que se vio.

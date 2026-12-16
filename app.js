@@ -17,6 +17,7 @@ const ICONOS = {
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M19 19v2H6"/><path d="M11.5 6.5v6M9 9h5"/>',
   coche: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 12h14"/>',
+  horas: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/><path d="M12 3.5v1.5M20.5 12H19M12 20.5V19M3.5 12H5"/>',
   lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
   calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   lavadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M8.6 14.6c1.2-.9 2.2.9 3.4 0s2.2.9 3.4 0"/>',
@@ -794,10 +795,10 @@ function pintarAjustes() {
    desde cuál se entró, para que «Volver» y la pestaña marcada lleven allí. */
 let pestana = "inicio";
 function ir() {
-  let [v, arg] = location.hash.replace("#", "").split("/");
+  let [v, arg, arg2] = location.hash.replace("#", "").split("/");
   v = v || "inicio";
   if (v === "lavadora") v = "lavadoras";   // #lavadora/ID: el QR de cada máquina
-  const vistas = ["inicio", "apps", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "ajustes"];
+  const vistas = ["inicio", "apps", "hoy", "tareas", "calendario", "cumpleanos", "lavadoras", "horas", "ajustes"];
   if (!vistas.includes(v)) v = "inicio";
   if (v === "inicio" || v === "apps" || v === "ajustes") pestana = v;
   for (const n of vistas) $("v-" + n).hidden = n !== v;
@@ -816,6 +817,7 @@ function ir() {
   if (v === "calendario") { calMes = null; calDia = null; pintarCalendario(); }
   if (v === "cumpleanos") pintarCumpleanos();
   if (v === "ajustes") pintarAjustes();
+  if (v === "horas") Horas.abrir(arg, arg2);
   window.scrollTo(0, 0);
   if (v === "lavadoras") { lavForm = null; lavAbierta = null; lavAviso = ""; if (arg) abrirLavadora(decodeURIComponent(arg)); else { pintarLavadoras(); cargarLavadoras().then(pintarLavadoras); } }
 }
