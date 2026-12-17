@@ -470,3 +470,85 @@ i.m-evento { background: var(--granate); }
 .ausencias-lista small { display: block; color: var(--suave); }
 .aus-anular { font: inherit; font-size: .82rem; color: var(--suave); background: none; border: 1px solid var(--borde); border-radius: 99px; padding: 4px 12px; cursor: pointer; }
 .aviso-aus { color: #c2410c; margin: 6px 0; font-size: .9rem; }
+
+/* ---------- Estilo refinado (17-dic-2026): colores planos, tarjetas ligeras, ornamento discreto ----------
+   Va al final para ganar a lo anterior sin tocarlo. Tarjetas sin borde y con sombra suave, títulos en tinta, iconos de
+   círculo oro, doble filete bajo la cabecera, escudo en gris como marca de agua y entrada escalonada de los bloques. */
+:root { --ras: 20px; --sombra-suave: 0 1px 1px rgba(60, 40, 20, .04), 0 10px 26px -10px rgba(60, 40, 20, .2); --oro-vivo: #d9b56a;
+  --papel-vivo: var(--papel); --marca-op: .09; --marca-filtro: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema=claro]) {
+    --papel: color-mix(in srgb, var(--cab-a) 20%, #0d0908); --tarjeta: color-mix(in srgb, var(--cab-a) 34%, #120b0a);
+    --borde: color-mix(in srgb, var(--cab-a) 50%, #2a1d1a); --suave: #bfae9a; --oro: #d6b36c;
+    --sombra-suave: 0 10px 26px -10px rgba(0, 0, 0, .6); --marca-op: .1; --marca-filtro: brightness(1.8);
+  }
+}
+:root[data-tema=oscuro] {
+  --papel: color-mix(in srgb, var(--cab-a) 20%, #0d0908); --tarjeta: color-mix(in srgb, var(--cab-a) 34%, #120b0a);
+  --borde: color-mix(in srgb, var(--cab-a) 50%, #2a1d1a); --suave: #bfae9a; --oro: #d6b36c;
+  --sombra-suave: 0 10px 26px -10px rgba(0, 0, 0, .6); --marca-op: .1; --marca-filtro: brightness(1.8);
+}
+
+/* Marca de agua: escudo en gris, en diagonal, por detrás de las tarjetas (que son opacas) */
+body::before { content: ""; position: fixed; z-index: 0; left: 50%; top: 50%; width: min(86vw, 420px); aspect-ratio: 360 / 426;
+  transform: translate(-50%, -50%) rotate(-22deg); background: url(escudo-marca.png) center / contain no-repeat;
+  opacity: var(--marca-op); filter: var(--marca-filtro); pointer-events: none; }
+header.top, main { position: relative; z-index: 1; }
+.barra { z-index: 20; }
+
+/* Cabecera: color plano y doble filete dorado */
+header.top { background: var(--cab-b); border-bottom: 0; z-index: 10; margin-bottom: 8px; }
+header.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 7px; pointer-events: none;
+  background: linear-gradient(var(--oro), var(--oro)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--oro), var(--oro)) 0 4px / 100% 1px no-repeat; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) header.top { background: color-mix(in srgb, var(--cab-a) 78%, #0d0908); } }
+:root[data-tema=oscuro] header.top { background: color-mix(in srgb, var(--cab-a) 78%, #0d0908); }
+.marca h1 { letter-spacing: .07em; }
+.marca p { font: italic 400 .92rem/1.2 var(--serif); text-transform: none; letter-spacing: .02em; opacity: .9; }
+
+/* Tipografía: etiquetas en Garamond espaciado, fecha y tiempo litúrgico más protagonistas */
+.saludo { font: 600 1.45rem/1.2 var(--serif); color: var(--tinta); margin-bottom: 14px; text-wrap: balance; }
+.saludo .tiempo { font: italic 400 1.08rem var(--serif); color: var(--suave); }
+.resumen-hoy small, .mi-tarea small { font: 600 .72rem var(--serif); letter-spacing: .2em; color: var(--oro-tinta); }
+.titulo-vista { text-wrap: balance; }
+
+/* Tarjetas ligeras: sin borde, sombra suave, esquinas iguales y más aire */
+.resumen-hoy, .tarjeta, .panel, .mi-tarea { border: 0; border-radius: var(--ras); box-shadow: var(--sombra-suave); }
+.resumen-hoy { position: relative; overflow: hidden; background: var(--tarjeta); padding: 15px 18px 14px; margin-bottom: 14px; }
+.resumen-hoy::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 4px; border-radius: 0 0 4px 4px; background: var(--lit); }
+.panel { padding: 16px 18px; }
+.mi-tarea { background: var(--cab-b); border-bottom: 0; }
+.tarjetas { gap: 14px; }
+.tarjeta { padding: 14px 18px; }
+a.tarjeta:hover { border-color: transparent; }
+a.tarjeta:active { transform: scale(.975); }
+.tarjeta { transition: transform .15s; }
+
+/* Iconos de las apps: círculo oro plano con el dibujo en el granate de la paleta */
+.tarjeta .ico { width: 50px; height: 50px; border-radius: 50%; background: var(--oro-vivo); box-shadow: none; color: var(--cab-a); }
+.tarjeta .ico svg { width: 27px; height: 27px; stroke: currentColor; stroke-width: 1.6; }
+.tarjeta .ico svg .f { fill: currentColor; fill-opacity: .22; }
+
+/* Barra inferior ligera: sin recuadro de color, iconos finos y una raya dorada en la pestaña activa */
+.barra { background: var(--papel); border-top: 1px solid color-mix(in srgb, var(--borde) 60%, transparent); box-shadow: none; }
+.barra a { position: relative; font-weight: 400; font-size: .72rem; opacity: .75; }
+.barra a[aria-current=page] { color: var(--tinta); opacity: 1; }
+.barra svg { width: 30px; height: 24px; padding: 2px 3px; stroke-width: 1.4; }
+.barra a[aria-current=page] svg { background: none; stroke: var(--tinta); }
+.barra a::before { content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 2px; border-radius: 2px; background: var(--oro);
+  transform: translateX(-50%); transition: width .3s cubic-bezier(.3, .8, .3, 1); }
+.barra a[aria-current=page]::before { width: 34px; }
+
+/* Ornamento discreto bajo el título de «Apps»: filete con una cruz pequeña */
+#v-apps .titulo-vista { text-align: center; font-size: 1.9rem; }
+#v-apps .titulo-vista::after { content: ""; display: block; height: 14px; margin: 8px 6px 4px; opacity: .8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23b48a3c' d='M5.5 0h3v5.5H14v3H8.5V14h-3V8.5H0v-3h5.5z'/%3E%3C/svg%3E") center / 14px no-repeat,
+    linear-gradient(to right, var(--oro) calc(50% - 16px), transparent calc(50% - 16px) calc(50% + 16px), var(--oro) calc(50% + 16px)) center / 100% 1px no-repeat; }
+
+/* Entrada escalonada de los bloques al cambiar de pestaña */
+.vista:not([hidden]) > * { animation: entra .45s cubic-bezier(.2, .8, .2, 1) both; }
+.vista:not([hidden]) > *:nth-child(2) { animation-delay: .05s; } .vista:not([hidden]) > *:nth-child(3) { animation-delay: .1s; }
+.vista:not([hidden]) > *:nth-child(4) { animation-delay: .15s; } .vista:not([hidden]) > *:nth-child(5) { animation-delay: .2s; }
+.tarjetas > * { animation: entra .45s cubic-bezier(.2, .8, .2, 1) both; }
+.tarjetas > *:nth-child(2) { animation-delay: .05s; } .tarjetas > *:nth-child(3) { animation-delay: .1s; }
+.tarjetas > *:nth-child(4) { animation-delay: .15s; } .tarjetas > *:nth-child(5) { animation-delay: .2s; } .tarjetas > *:nth-child(n+6) { animation-delay: .25s; }
+@media (prefers-reduced-motion: reduce) { .vista:not([hidden]) > *, .tarjetas > *, .tarjeta { animation: none; transition: none; } .barra a::before { transition: none; } }

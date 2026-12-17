@@ -15,13 +15,13 @@ const ajustes = () => ({ ocultos: [], ...leer(CLAVE_AJUSTES, {}) });
 /* ---------- iconos (trazos simples, se pintan en oro) ---------- */
 const ICONOS = {
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M19 19v2H6"/><path d="M11.5 6.5v6M9 9h5"/>',
-  coche: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 12h14"/>',
+  libro: '<path class="f" d="M3 7c3-1.2 6-1 9 .8 3-1.8 6-2 9-.8v12c-3-1.2-6-1-9 .8-3-1.8-6-2-9-.8z"/><path d="M12 7.8V19.8M3 7v12M21 7v12"/><path d="M12 1.8v3.6M10.4 3.4h3.2"/>',
+  coche: '<path class="f" d="M4.5 16v-4l2-4.5h11l2 4.5v4z"/><path d="M4.5 12h15M3 16h18v1.5H3z"/><circle class="f" cx="7.5" cy="18.8" r="1.6"/><circle class="f" cx="16.5" cy="18.8" r="1.6"/><path d="M2 22h3M10.5 22h3M19 22h3"/>',
   horas: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/><path d="M12 3.5v1.5M20.5 12H19M12 20.5V19M3.5 12H5"/>',
-  lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
-  calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
-  lavadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M8.6 14.6c1.2-.9 2.2.9 3.4 0s2.2.9 3.4 0"/>',
-  birrete: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
+  lista: '<rect class="f" x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1.2"/><path d="M8.5 11l1.2 1.2 2-2.2M13.5 11.2h2.5M8.5 16l1.2 1.2 2-2.2M13.5 16.2h2.5"/>',
+  calendario: '<rect class="f" x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.6v6M9.8 14.6h4.4"/>',
+  lavadora: '<rect class="f" x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.6"/><path d="M8.6 14.6c1.2-.9 2.2.9 3.4 0s2.2.9 3.4 0"/>',
+  birrete: '<path class="f" d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.4V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.6"/><path d="M22 9v6M22 15l-1 2.2h2z"/>',
   secadora: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1.5M11 4.8h.01"/><circle cx="12" cy="14" r="4.5"/><path d="M10.5 12c-.6.8.6 1.4 0 2.2M13.5 12c-.6.8.6 1.4 0 2.2"/>',
 };
 const icono = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
