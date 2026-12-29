@@ -19,14 +19,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema=claro]) {
     color-scheme: dark;
-    --papel: #17110f; --tarjeta: #221a17; --tinta: #efe6da; --suave: #b3a493; --borde: #3a2e28;
+    --papel: #121212; --tarjeta: #1c1c1c; --tinta: #ececec; --suave: #aaaaaa; --borde: #2e2e2e;
     --granate: #c9566a; --oro-claro: #3a2f1c; --oro-tinta: #e6cf95;
     --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
   }
 }
 :root[data-tema=oscuro] {
     color-scheme: dark;
-    --papel: #17110f; --tarjeta: #221a17; --tinta: #efe6da; --suave: #b3a493; --borde: #3a2e28;
+    --papel: #121212; --tarjeta: #1c1c1c; --tinta: #ececec; --suave: #aaaaaa; --borde: #2e2e2e;
     --granate: #c9566a; --oro-claro: #3a2f1c; --oro-tinta: #e6cf95;
     --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
 }
@@ -478,14 +478,14 @@ i.m-evento { background: var(--granate); }
   --papel-vivo: var(--papel); --marca-op: .09; --marca-filtro: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema=claro]) {
-    --papel: color-mix(in srgb, var(--cab-a) 20%, #0d0908); --tarjeta: color-mix(in srgb, var(--cab-a) 34%, #120b0a);
-    --borde: color-mix(in srgb, var(--cab-a) 50%, #2a1d1a); --suave: #bfae9a; --oro: #d6b36c;
+    --papel: #121212; --tarjeta: #1c1c1c;
+    --borde: #2e2e2e; --suave: #b4b4b4; --oro: #d6b36c;
     --sombra-suave: 0 10px 26px -10px rgba(0, 0, 0, .6); --marca-op: .1; --marca-filtro: brightness(1.8);
   }
 }
 :root[data-tema=oscuro] {
-  --papel: color-mix(in srgb, var(--cab-a) 20%, #0d0908); --tarjeta: color-mix(in srgb, var(--cab-a) 34%, #120b0a);
-  --borde: color-mix(in srgb, var(--cab-a) 50%, #2a1d1a); --suave: #bfae9a; --oro: #d6b36c;
+  --papel: #121212; --tarjeta: #1c1c1c;
+  --borde: #2e2e2e; --suave: #b4b4b4; --oro: #d6b36c;
   --sombra-suave: 0 10px 26px -10px rgba(0, 0, 0, .6); --marca-op: .1; --marca-filtro: brightness(1.8);
 }
 
@@ -500,8 +500,8 @@ header.top, main { position: relative; z-index: 1; }
 header.top { background: var(--cab-b); border-bottom: 0; z-index: 10; margin-bottom: 8px; }
 header.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 7px; pointer-events: none;
   background: linear-gradient(var(--oro), var(--oro)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--oro), var(--oro)) 0 4px / 100% 1px no-repeat; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) header.top { background: color-mix(in srgb, var(--cab-a) 78%, #0d0908); } }
-:root[data-tema=oscuro] header.top { background: color-mix(in srgb, var(--cab-a) 78%, #0d0908); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema=claro]) header.top { background: color-mix(in srgb, var(--cab-a) 78%, #0d0d0d); } }
+:root[data-tema=oscuro] header.top { background: color-mix(in srgb, var(--cab-a) 78%, #0d0d0d); }
 .marca h1 { letter-spacing: .07em; }
 .marca p { font: italic 400 .92rem/1.2 var(--serif); text-transform: none; letter-spacing: .02em; opacity: .9; }
 
